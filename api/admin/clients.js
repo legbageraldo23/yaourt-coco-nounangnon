@@ -22,7 +22,7 @@ export function createClientsHandler(deps = {}) {
 
       if (!deps.runQuery) await prepareSchema();
       const rows = await runQuery(
-        `SELECT id, name, email, quartier, verified, is_admin, created_at
+        `SELECT id, name, email, quartier, verified, is_admin, points_balance, created_at
          FROM users
          ORDER BY created_at DESC`,
       );
@@ -33,6 +33,7 @@ export function createClientsHandler(deps = {}) {
         quartier: client.quartier || "",
         verified: client.verified === true,
         isAdmin: userIsAdmin(client),
+        points: Number(client.points_balance || 0),
         createdAt: client.created_at ? new Date(client.created_at).toISOString() : null,
       }));
       return sendJson(res, 200, { ok: true, clients });
