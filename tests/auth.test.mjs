@@ -70,8 +70,8 @@ test("constantes de sécurité attendues", () => {
   assert.equal(lib.RESEND_COOLDOWN_MS, 60 * 1000);
 });
 
-const { createClientsHandler } = await import("../api/admin/clients.js");
-const { createStatsHandler } = await import("../api/admin/stats.js");
+const { createClientsHandler } = await import("../api/admin.js");
+const { createStatsHandler } = await import("../api/admin.js");
 
 function mockResponse() {
   return {
@@ -258,7 +258,7 @@ test("admin : liste clients sans hash ni code, stats converties en nombres", asy
 });
 
 const { createReviewsHandler } = await import("../api/reviews.js");
-const { createAdminReviewsHandler } = await import("../api/admin/reviews.js");
+const { createAdminReviewsHandler } = await import("../api/admin.js");
 
 test("avis : validation note et commentaire", () => {
   assert.deepEqual(lib.validateReviewInput({ rating: 5, comment: "  Très   bon ! " }), {
@@ -385,9 +385,9 @@ test("avis admin : refus sans session admin", async () => {
 const { createOrdersHandler } = await import("../api/orders.js");
 const { createNewsHandler } = await import("../api/news.js");
 const { createPointsHandler } = await import("../api/points.js");
-const { createAdminOrdersHandler } = await import("../api/admin/orders.js");
-const { createAdminNewsHandler } = await import("../api/admin/news.js");
-const { createAdminPointsHandler } = await import("../api/admin/points.js");
+const { createAdminOrdersHandler } = await import("../api/admin.js");
+const { createAdminNewsHandler } = await import("../api/admin.js");
+const { createAdminPointsHandler } = await import("../api/admin.js");
 
 test("commandes : prix recalculés serveur et points par tranche de 100 F", () => {
   const validated = lib.validateOrderInput({
@@ -561,4 +561,30 @@ test("points : solde client, paliers, ajustement admin et lot remis", async () =
   res = mockResponse();
   await handler({ method: "POST", headers: {}, body: { userId: "u1", delta: 20, reason: "Bonus boutique" } }, res);
   assert.equal(res.json().balance, 33);
+});
+
+test("admin consolidé : dispatch ?resource= et 404 ressource inconnue", async () => {
+  const { createAdminHandler } = await import("../api/admin.js");
+  const admin = { id: "u-admin", email: "patron@exemple.com", verified: true, is_admin: true };
+  const handler = createAdminHandler({
+    requireAdmin: async () => admin,
+    runQuery: async (text) => {
+      if (/FROM users/.test(text) && /COUNT/.test(text)) return [{ total_clients: 2, verified_clients: 1, new_clients_7_days: 1 }];
+      if (/FROM users/.test(text)) return [{ id: "u1", name: "Awa", email: "awa@exemple.com", quartier: "", verified: true, is_admin: false, points_balance: 5, created_at: "2026-12-28T10:00:00.000Z" }];
+      return [];
+    },
+  });
+  let res = mockResponse();
+  await handler({ method: "GET", url: "/api/admin?resource=stats", headers: {} }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.json().stats.totalClients, 2);
+  res = mockResponse();
+  await handler({ method: "GET", url: "/api/admin?resource=clients", headers: {} }, res);
+  assert.equal(res.json().clients[0].points, 5);
+  res = mockResponse();
+  await handler({ method: "GET", url: "/api/admin?resource=nimporte", headers: {} }, res);
+  assert.equal(res.statusCode, 404);
+  res = mockResponse();
+  await handler({ method: "GET", url: "/api/admin", headers: {} }, res);
+  assert.equal(res.statusCode, 404);
 });
