@@ -13,6 +13,7 @@ import {
   readJsonBody,
   sendJson,
   sessionCookie,
+  syncAdminFlag,
 } from "../_lib.js";
 
 export default async function handler(req, res) {
@@ -59,7 +60,7 @@ export default async function handler(req, res) {
        RETURNING *`,
       [user.id],
     );
-    const verifiedUser = updatedRows[0];
+    const verifiedUser = await syncAdminFlag(updatedRows[0]);
     res.setHeader("Set-Cookie", sessionCookie(req, createSessionToken(verifiedUser)));
     return sendJson(res, 200, {
       ok: true,

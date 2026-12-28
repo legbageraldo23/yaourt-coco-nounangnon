@@ -13,6 +13,7 @@ import {
   RESEND_COOLDOWN_MS,
   sendJson,
   sessionCookie,
+  syncAdminFlag,
   verifyPassword,
 } from "../_lib.js";
 
@@ -33,7 +34,7 @@ export default async function handler(req, res) {
 
     await ensureSchema();
     const rows = await query("SELECT * FROM users WHERE email = $1 LIMIT 1", [email]);
-    const user = rows[0];
+    let user = rows[0];
 
     if (!user || !(await verifyPassword(password, user.password_hash))) {
       if (user) {
@@ -67,6 +68,7 @@ export default async function handler(req, res) {
       });
     }
 
+    user = await syncAdminFlag(user);
     await query(
       "UPDATE users SET login_attempts = 0, locked_until = NULL, updated_at = NOW() WHERE id = $1",
       [user.id],
