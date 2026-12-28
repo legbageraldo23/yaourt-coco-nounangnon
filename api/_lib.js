@@ -36,6 +36,7 @@ export async function ensureSchema() {
           password_hash TEXT NOT NULL,
           quartier TEXT,
           verified BOOLEAN NOT NULL DEFAULT FALSE,
+          is_admin BOOLEAN NOT NULL DEFAULT FALSE,
           code_hash TEXT,
           code_expires_at TIMESTAMPTZ,
           code_attempts INTEGER NOT NULL DEFAULT 0,
@@ -46,6 +47,7 @@ export async function ensureSchema() {
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
       `);
+      await query("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN NOT NULL DEFAULT FALSE");
       await query("CREATE INDEX IF NOT EXISTS users_email_idx ON users (email)");
     })().catch((error) => {
       schemaPromise = undefined;
@@ -61,6 +63,28 @@ export function normalizeEmail(email) {
 
 export function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && email.length <= 254;
+}
+
+export function parseAdminEmails(value = process.env.ADMIN_EMAILS) {
+  return String(value || "")
+    .split(",")
+    .map((email) => normalizeEmail(email))
+    .filter((email) => isValidEmail(email));
+}
+
+export function isAdminEmail(email, value = process.env.ADMIN_EMAILS) {
+  return parseAdminEmails(value).includes(normalizeEmail(email));
+}
+
+export function userIsAdmin(user, value = process.env.ADMIN_EMAILS) {
+  if (!user) return false;
+  return user.is_admin === true || isAdminEmail(user.email, value);
+}
+
+export async function syncAdminFlag(user, runQuery = query) {
+  if (!user || user.is_admin === true || !isAdminEmail(user.email)) return user;
+  await runQuery("UPDATE users SET is_admin = TRUE, updated_at = NOW() WHERE id = $1", [user.id]);
+  return { ...user, is_admin: true };
 }
 
 export function cleanText(value, maxLength) {
@@ -205,6 +229,7 @@ export function publicUser(user) {
     name: user.name,
     email: user.email,
     quartier: user.quartier || "",
+    isAdmin: userIsAdmin(user),
   };
 }
 
@@ -244,6 +269,36 @@ export function methodGuard(req, res, method) {
   res.setHeader("Allow", method);
   sendJson(res, 405, { error: "Méthode non autorisée." });
   return false;
+}
+
+export async function getSessionUser(req, deps = {}) {
+  const token = parseCookies(req)[SESSION_COOKIE];
+  const payload = token ? verifySessionToken(token) : null;
+  if (!payload) return null;
+
+  const runQuery = deps.runQuery || query;
+  if (!deps.runQuery) await ensureSchema();
+  const rows = await runQuery(
+    "SELECT id, name, email, quartier, verified, is_admin FROM users WHERE id = $1 LIMIT 1",
+    [payload.sub],
+  );
+  return rows[0] || null;
+}
+
+export async function requireAdmin(req, res, deps = {}) {
+  const loadUser = deps.loadUser || ((request) => getSessionUser(request, deps));
+  const syncAdmin = deps.syncAdmin || ((user) => syncAdminFlag(user, deps.runQuery || query));
+  let user = await loadUser(req);
+  if (!user || !user.verified) {
+    sendJson(res, 401, { error: "Connectez-vous pour accéder à l'administration." });
+    return null;
+  }
+  user = await syncAdmin(user);
+  if (!userIsAdmin(user)) {
+    sendJson(res, 403, { error: "Accès réservé aux administrateurs." });
+    return null;
+  }
+  return user;
 }
 
 export function handleError(res, error, context) {
