@@ -6,6 +6,7 @@ export const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 jours
 export const CODE_TTL_MS = 15 * 60 * 1000;
 export const CODE_MAX_ATTEMPTS = 5;
 export const RESEND_COOLDOWN_MS = 60 * 1000;
+export const REVIEW_COMMENT_MAX_LENGTH = 500;
 
 let sqlClient;
 let schemaPromise;
@@ -49,6 +50,64 @@ export async function ensureSchema() {
       `);
       await query("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN NOT NULL DEFAULT FALSE");
       await query("CREATE INDEX IF NOT EXISTS users_email_idx ON users (email)");
+      await query(`
+        CREATE TABLE IF NOT EXISTS reviews (
+          id TEXT PRIMARY KEY,
+          user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+          rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+          comment TEXT NOT NULL DEFAULT '',
+          is_visible BOOLEAN NOT NULL DEFAULT TRUE,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `);
+      await query("ALTER TABLE reviews ADD COLUMN IF NOT EXISTS is_visible BOOLEAN NOT NULL DEFAULT TRUE");
+      await query("ALTER TABLE reviews ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()");
+      await query("CREATE UNIQUE INDEX IF NOT EXISTS reviews_user_id_idx ON reviews (user_id)");
+      await query("CREATE INDEX IF NOT EXISTS reviews_visible_created_idx ON reviews (is_visible, created_at DESC)");
+      await query("ALTER TABLE users ADD COLUMN IF NOT EXISTS points_balance INTEGER NOT NULL DEFAULT 0");
+      await query(`
+        CREATE TABLE IF NOT EXISTS orders (
+          id TEXT PRIMARY KEY,
+          user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          items JSONB NOT NULL,
+          total INTEGER NOT NULL,
+          status TEXT NOT NULL DEFAULT 'en_attente',
+          name TEXT NOT NULL,
+          quartier TEXT NOT NULL,
+          phone TEXT NOT NULL,
+          note TEXT NOT NULL DEFAULT '',
+          points_credited BOOLEAN NOT NULL DEFAULT FALSE,
+          points_earned INTEGER NOT NULL DEFAULT 0,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `);
+      await query("ALTER TABLE orders ADD COLUMN IF NOT EXISTS points_credited BOOLEAN NOT NULL DEFAULT FALSE");
+      await query("ALTER TABLE orders ADD COLUMN IF NOT EXISTS points_earned INTEGER NOT NULL DEFAULT 0");
+      await query("CREATE INDEX IF NOT EXISTS orders_user_created_idx ON orders (user_id, created_at DESC)");
+      await query("CREATE INDEX IF NOT EXISTS orders_status_created_idx ON orders (status, created_at DESC)");
+      await query(`
+        CREATE TABLE IF NOT EXISTS news (
+          id TEXT PRIMARY KEY,
+          title TEXT NOT NULL,
+          body TEXT NOT NULL DEFAULT '',
+          is_visible BOOLEAN NOT NULL DEFAULT TRUE,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `);
+      await query(`
+        CREATE TABLE IF NOT EXISTS points_ledger (
+          id TEXT PRIMARY KEY,
+          user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          delta INTEGER NOT NULL,
+          reason TEXT NOT NULL DEFAULT '',
+          order_id TEXT,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `);
+      await query("CREATE INDEX IF NOT EXISTS points_ledger_user_created_idx ON points_ledger (user_id, created_at DESC)");
     })().catch((error) => {
       schemaPromise = undefined;
       throw error;
@@ -229,6 +288,7 @@ export function publicUser(user) {
     name: user.name,
     email: user.email,
     quartier: user.quartier || "",
+    points: Number(user.points_balance || 0),
     isAdmin: userIsAdmin(user),
   };
 }
@@ -279,7 +339,7 @@ export async function getSessionUser(req, deps = {}) {
   const runQuery = deps.runQuery || query;
   if (!deps.runQuery) await ensureSchema();
   const rows = await runQuery(
-    "SELECT id, name, email, quartier, verified, is_admin FROM users WHERE id = $1 LIMIT 1",
+    "SELECT id, name, email, quartier, verified, is_admin, points_balance FROM users WHERE id = $1 LIMIT 1",
     [payload.sub],
   );
   return rows[0] || null;
@@ -299,6 +359,174 @@ export async function requireAdmin(req, res, deps = {}) {
     return null;
   }
   return user;
+}
+
+
+export function validateReviewInput(body = {}) {
+  const rating = Number(body.rating);
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return { error: "Choisissez une note entre 1 et 5 étoiles." };
+  }
+  const rawComment = String(body.comment || "");
+  if (rawComment.trim().length > REVIEW_COMMENT_MAX_LENGTH) {
+    return { error: `Votre commentaire ne doit pas dépasser ${REVIEW_COMMENT_MAX_LENGTH} caractères.` };
+  }
+  return { rating, comment: cleanText(rawComment, REVIEW_COMMENT_MAX_LENGTH) };
+}
+
+export function publicReview(row, { includeVisibility = false } = {}) {
+  const review = {
+    id: row.id,
+    name: row.name || "Client",
+    rating: Number(row.rating),
+    comment: row.comment || "",
+    createdAt: row.created_at ? new Date(row.created_at).toISOString() : null,
+    updatedAt: row.updated_at ? new Date(row.updated_at).toISOString() : null,
+  };
+  if (includeVisibility) review.isVisible = row.is_visible !== false;
+  return review;
+}
+
+export async function requireVerifiedUser(req, res, deps = {}) {
+  const loadUser = deps.loadUser || ((request) => getSessionUser(request, deps));
+  const user = await loadUser(req);
+  if (!user || !user.verified) {
+    sendJson(res, 401, { error: "Connectez-vous avec un compte confirmé pour donner votre avis." });
+    return null;
+  }
+  return user;
+}
+
+
+// --- Catalogue officiel, commandes, nouveautés, points bonus ---
+export const CATALOG = [
+  { id: "yaourt-petit", name: "Yaourt Coco — Petit pot", price: 100 },
+  { id: "yaourt-moyen", name: "Yaourt Coco — Pot moyen", price: 200 },
+  { id: "yaourt-grand", name: "Yaourt Coco — Grand pot", price: 300 },
+  { id: "chips-petit", name: "Chips de Banane au Lait — Petit format", price: 200 },
+  { id: "chips-grand", name: "Chips de Banane au Lait — Grand format", price: 500 },
+];
+
+export const ORDER_STATUSES = ["en_attente", "confirmee", "livree", "annulee"];
+export const ORDER_STATUS_LABELS = {
+  en_attente: "En attente",
+  confirmee: "Confirmée",
+  livree: "Livrée",
+  annulee: "Annulée",
+};
+
+// Paliers de lots proposés (modifiables ici) : points -> lot offert.
+export const REWARD_TIERS = [
+  { points: 50, label: "Petit pot de yaourt coco offert" },
+  { points: 100, label: "Grand pot de yaourt coco offert" },
+  { points: 200, label: "Grand format de chips de banane au lait offert" },
+];
+
+// Règle points : 1 point par tranche de 100 F de commande livrée.
+export function pointsForTotal(total) {
+  return Math.floor(Math.max(0, Number(total) || 0) / 100);
+}
+
+export function validateOrderInput(body = {}) {
+  const rawItems = Array.isArray(body.items) ? body.items : [];
+  const quantities = new Map();
+  for (const item of rawItems) {
+    const product = CATALOG.find((entry) => entry.id === item?.id);
+    const qty = Number(item?.qty);
+    if (!product || !Number.isInteger(qty) || qty < 1 || qty > 99) {
+      return { error: "Votre panier contient un produit ou une quantité invalide." };
+    }
+    quantities.set(product.id, Math.min(99, (quantities.get(product.id) || 0) + qty));
+  }
+  if (!quantities.size) return { error: "Votre panier est vide. Choisissez au moins un produit." };
+  const items = CATALOG.filter((product) => quantities.has(product.id)).map((product) => ({
+    id: product.id,
+    name: product.name,
+    price: product.price,
+    qty: quantities.get(product.id),
+    lineTotal: product.price * quantities.get(product.id),
+  }));
+  const total = items.reduce((sum, item) => sum + item.lineTotal, 0);
+  const name = cleanText(body.name, 80);
+  const quartier = cleanText(body.quartier, 120);
+  const phone = cleanText(body.phone, 30);
+  const note = cleanText(body.note, 300);
+  if (name.length < 2) return { error: "Indiquez votre nom pour la commande." };
+  if (quartier.length < 2) return { error: "Indiquez votre quartier ou lieu de livraison à Parakou." };
+  if (phone.replace(/\D/g, "").length < 8) {
+    return { error: "Indiquez un numéro de téléphone valide pour vous joindre." };
+  }
+  return { items, total, name, quartier, phone, note };
+}
+
+export function publicOrder(row, { includeCustomer = false } = {}) {
+  const order = {
+    id: row.id,
+    items: Array.isArray(row.items) ? row.items : JSON.parse(row.items || "[]"),
+    total: Number(row.total),
+    status: row.status,
+    statusLabel: ORDER_STATUS_LABELS[row.status] || row.status,
+    name: row.name,
+    quartier: row.quartier,
+    phone: row.phone,
+    note: row.note || "",
+    pointsEarned: Number(row.points_earned || 0),
+    pointsCredited: row.points_credited === true,
+    createdAt: row.created_at ? new Date(row.created_at).toISOString() : null,
+    updatedAt: row.updated_at ? new Date(row.updated_at).toISOString() : null,
+  };
+  if (includeCustomer) {
+    order.customerName = row.customer_name || row.name;
+    order.customerEmail = row.customer_email || "";
+  }
+  return order;
+}
+
+export function validateNewsInput(body = {}) {
+  const title = cleanText(body.title, 140);
+  const text = String(body.body || "").trim().slice(0, 2000);
+  if (title.length < 3) return { error: "Donnez un titre à la nouveauté (3 caractères minimum)." };
+  if (String(body.body || "").trim().length > 2000) {
+    return { error: "Le texte de la nouveauté ne doit pas dépasser 2000 caractères." };
+  }
+  return { title, body: text, visible: body.visible !== false };
+}
+
+export function publicNews(row, { includeVisibility = false } = {}) {
+  const item = {
+    id: row.id,
+    title: row.title,
+    body: row.body || "",
+    createdAt: row.created_at ? new Date(row.created_at).toISOString() : null,
+    updatedAt: row.updated_at ? new Date(row.updated_at).toISOString() : null,
+  };
+  if (includeVisibility) item.isVisible = row.is_visible !== false;
+  return item;
+}
+
+export async function sendOrderNotificationEmail(order, customer) {
+  const adminEmail = parseAdminEmails()[0];
+  if (!adminEmail) return false;
+  const apiKey = requiredEnv("BREVO_API_KEY");
+  const senderEmail = requiredEnv("BREVO_SENDER_EMAIL");
+  const senderName = process.env.BREVO_SENDER_NAME || "Yaourt Coco Nounangnon";
+  const lines = order.items
+    .map((item) => `• ${item.qty} × ${item.name} (${item.price} F) = ${item.lineTotal} F`)
+    .join("\n");
+  const text = `Nouvelle commande sur le site Yaourt Coco Nounangnon !\n\n${lines}\nTotal : ${order.total} F\n\nClient : ${order.name}${customer?.email ? ` (${customer.email})` : ""}\nQuartier : ${order.quartier}\nTéléphone : ${order.phone}${order.note ? `\nPrécision : ${order.note}` : ""}\n\nConnectez-vous au site avec votre compte administrateur pour confirmer la commande.`;
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "api-key": apiKey, "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({
+      sender: { name: senderName, email: senderEmail },
+      to: [{ email: adminEmail }],
+      subject: `Nouvelle commande — ${order.total} F — Yaourt Coco Nounangnon`,
+      textContent: text,
+      htmlContent: `<div style="font-family:Arial,sans-serif;color:#0b2a52"><h2>Nouvelle commande — ${order.total} F</h2><pre style="font-family:Arial,sans-serif;white-space:pre-wrap">${escapeHtml(text)}</pre></div>`,
+    }),
+  });
+  if (!response.ok) throw new Error(`Brevo a refusé la notification (${response.status})`);
+  return true;
 }
 
 export function handleError(res, error, context) {
