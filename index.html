@@ -1373,7 +1373,7 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
         if(!delta){showAdminMessage("Indiquez un nombre de points à ajouter ou retirer (ex. 10 ou -10).");return;}
         adjustBtn.disabled=true;
         try{
-          var data=await api("/api/admin/points",{method:"POST",body:JSON.stringify({userId:client.id,delta:delta})});
+          var data=await api("/api/admin?resource=points",{method:"POST",body:JSON.stringify({userId:client.id,delta:delta})});
           showAdminMessage(data.message||"Points mis à jour.","success");
           loadAdminDashboard();
         }catch(error){showAdminMessage(error.message||"Impossible d'ajuster les points.");adjustBtn.disabled=false;}
@@ -1392,7 +1392,7 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
         if(!window.confirm("Marquer ce lot comme remis et déduire "+tierSelect.value+" points à "+(client.name||"ce client")+" ?"))return;
         redeemBtn.disabled=true;
         try{
-          var data=await api("/api/admin/points",{method:"POST",body:JSON.stringify({userId:client.id,redeemPoints:Number(tierSelect.value)})});
+          var data=await api("/api/admin?resource=points",{method:"POST",body:JSON.stringify({userId:client.id,redeemPoints:Number(tierSelect.value)})});
           showAdminMessage(data.message||"Lot remis enregistré.","success");
           loadAdminDashboard();
         }catch(error){showAdminMessage(error.message||"Impossible d'enregistrer le lot.");redeemBtn.disabled=false;}
@@ -1409,11 +1409,11 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
     showAdminMessage("Chargement du tableau de bord…","success");
     try{
       var results=await Promise.all([
-        api("/api/admin/stats",{method:"GET",headers:{}}),
-        api("/api/admin/clients",{method:"GET",headers:{}}),
-        api("/api/admin/reviews",{method:"GET",headers:{}}),
-        api("/api/admin/orders",{method:"GET",headers:{}}),
-        api("/api/admin/news",{method:"GET",headers:{}})
+        api("/api/admin?resource=stats",{method:"GET",headers:{}}),
+        api("/api/admin?resource=clients",{method:"GET",headers:{}}),
+        api("/api/admin?resource=reviews",{method:"GET",headers:{}}),
+        api("/api/admin?resource=orders",{method:"GET",headers:{}}),
+        api("/api/admin?resource=news",{method:"GET",headers:{}})
       ]);
       var stats=results[0].stats||{};
       document.getElementById("admin-total").textContent=stats.totalClients==null?"–":stats.totalClients;
@@ -1592,7 +1592,7 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
       toggle.addEventListener("click",async function(){
         toggle.disabled=true;
         try{
-          var data=await api("/api/admin/reviews",{method:"POST",body:JSON.stringify({id:review.id,visible:!review.isVisible})});
+          var data=await api("/api/admin?resource=reviews",{method:"POST",body:JSON.stringify({id:review.id,visible:!review.isVisible})});
           review.isVisible=data.review?data.review.isVisible:!review.isVisible;
           renderAdminReviews();
           showAdminMessage(data.message||"Avis mis à jour.","success");
@@ -1773,7 +1773,7 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
       btn.addEventListener("click",async function(){
         btn.disabled=true;
         try{
-          var data=await api("/api/admin/orders",{method:"POST",body:JSON.stringify({id:order.id,status:select.value})});
+          var data=await api("/api/admin?resource=orders",{method:"POST",body:JSON.stringify({id:order.id,status:select.value})});
           showAdminMessage(data.message||"Commande mise à jour.","success");
           loadAdminDashboard();
         }catch(error){
@@ -1840,7 +1840,7 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
       toggle.addEventListener("click",async function(){
         toggle.disabled=true;
         try{
-          var data=await api("/api/admin/news",{method:"POST",body:JSON.stringify({id:item.id,title:item.title,body:item.body,visible:!item.isVisible})});
+          var data=await api("/api/admin?resource=news",{method:"POST",body:JSON.stringify({id:item.id,title:item.title,body:item.body,visible:!item.isVisible})});
           showAdminMessage(data.message||"Nouveauté mise à jour.","success");
           loadAdminDashboard();loadNews();
         }catch(error){showAdminMessage(error.message||"Impossible de modifier la nouveauté.");toggle.disabled=false;}
@@ -1851,7 +1851,7 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
         if(!window.confirm("Supprimer définitivement cette nouveauté ?"))return;
         del.disabled=true;
         try{
-          var data=await api("/api/admin/news",{method:"POST",body:JSON.stringify({action:"delete",id:item.id})});
+          var data=await api("/api/admin?resource=news",{method:"POST",body:JSON.stringify({action:"delete",id:item.id})});
           showAdminMessage(data.message||"Nouveauté supprimée.","success");
           loadAdminDashboard();loadNews();
         }catch(error){showAdminMessage(error.message||"Impossible de supprimer la nouveauté.");del.disabled=false;}
@@ -1999,7 +1999,7 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
       };
       var id=document.getElementById("admin-news-id").value;
       if(id)payload.id=id;
-      var data=await api("/api/admin/news",{method:"POST",body:JSON.stringify(payload)});
+      var data=await api("/api/admin?resource=news",{method:"POST",body:JSON.stringify(payload)});
       showAdminMessage(data.message||"Nouveauté enregistrée.","success");
       resetAdminNewsForm();
       loadAdminDashboard();loadNews();

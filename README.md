@@ -19,8 +19,12 @@ api/auth/resend.js         POST /api/auth/resend
 api/auth/login.js          POST /api/auth/login
 api/auth/logout.js         POST /api/auth/logout
 api/auth/me.js             GET  /api/auth/me (renvoie aussi isAdmin)
-api/admin/clients.js       GET  /api/admin/clients (admin uniquement)
-api/admin/stats.js         GET  /api/admin/stats (admin uniquement)
+api/admin.js               GET/POST /api/admin?resource=clients|stats|reviews|orders|news|points
+                           (admin uniquement, UNE fonction consolidée : limite Vercel Hobby 12 fonctions)
+api/reviews.js             GET/POST /api/reviews (avis clients)
+api/orders.js              GET/POST /api/orders (commandes client connecté)
+api/news.js                GET  /api/news (nouveautés publiques)
+api/points.js              GET  /api/points (points du client connecté)
 package.json               Une seule dépendance : @neondatabase/serverless
 tests/auth.test.mjs        Tests locaux sans secret réel
 .env.example               Noms des variables, sans vraie valeur
@@ -33,7 +37,9 @@ Sécurité mise en place :
 - cookie de session `ycn_session` **httpOnly**, `SameSite=Lax`, `Secure` en HTTPS, signé en HMAC avec `AUTH_SECRET`, durée 30 jours ;
 - blocage temporaire après 8 échecs de connexion ;
 - aucun secret dans le code ni dans GitHub ;
-- endpoints `/api/admin/*` réservés aux administrateurs : `401` si non connecté, `403` si connecté mais non admin ; la liste des clients ne contient jamais de hash de mot de passe ni de code de confirmation.
+- endpoints `/api/admin?resource=…` réservés aux administrateurs : `401` si non connecté, `403` si connecté mais non admin ; la liste des clients ne contient jamais de hash de mot de passe ni de code de confirmation.
+
+**Limite Vercel Hobby (12 Serverless Functions)** : le projet compte **11 fonctions** (6 auth + 1 admin consolidée + reviews/orders/news/points). Ne pas créer de nouveau fichier sous `api/` sans regrouper un endpoint existant, sinon le déploiement échoue.
 
 ## Choix de la base de données : Neon Postgres gratuit
 
@@ -118,8 +124,11 @@ api/auth/resend.js
 api/auth/login.js
 api/auth/logout.js
 api/auth/me.js
-api/admin/clients.js
-api/admin/stats.js
+api/admin.js
+api/reviews.js
+api/orders.js
+api/news.js
+api/points.js
 package.json
 package-lock.json   (généré par npm install, à inclure)
 README.md
@@ -146,8 +155,8 @@ Vercel détecte `package.json`, installe `@neondatabase/serverless`, sert `index
 4. Vérifier l'état connecté dans l'en-tête (« Bonjour, … » + Déconnexion) et le préremplissage du nom et du quartier dans « Vos coordonnées ».
 5. Se déconnecter, se reconnecter avec le même e-mail et mot de passe.
 6. Tester un code faux, un code expiré (après 15 minutes) et le bouton « Renvoyer le code ».
-7. Se connecter avec le compte dont l'e-mail est dans `ADMIN_EMAILS` : le bouton **Admin** doit apparaître dans l'en-tête et ouvrir le tableau de bord (statistiques, liste des clients, recherche). Vérifier qu'un compte client ordinaire ne voit pas ce bouton et que `/api/admin/clients` lui répond `403` (et `401` sans connexion).
-8. En cas d'erreur 500 sur `/api/auth/*` ou `/api/admin/*`, vérifier d'abord que `DATABASE_URL`, `AUTH_SECRET` et `ADMIN_EMAILS` existent sur l'environnement Production, puis consulter les logs dans Vercel → projet → **Logs**.
+7. Se connecter avec le compte dont l'e-mail est dans `ADMIN_EMAILS` : le bouton **Admin** doit apparaître dans l'en-tête et ouvrir le tableau de bord (statistiques, liste des clients, recherche). Vérifier qu'un compte client ordinaire ne voit pas ce bouton et que `/api/admin?resource=clients` lui répond `403` (et `401` sans connexion).
+8. En cas d'erreur 500 sur `/api/auth/*` ou `/api/admin`, vérifier d'abord que `DATABASE_URL`, `AUTH_SECRET` et `ADMIN_EMAILS` existent sur l'environnement Production, puis consulter les logs dans Vercel → projet → **Logs**.
 
 ## Tests locaux
 
@@ -177,7 +186,7 @@ En local sans variables d'environnement, la page s'affiche et la commande WhatsA
 - Table `reviews` (créée automatiquement) : un seul avis par client (`user_id` unique), note 1 à 5 étoiles obligatoire, commentaire facultatif de 500 caractères maximum.
 - `GET /api/reviews` : avis visibles récents, moyenne et nombre d'avis ; jamais d'e-mail exposé. Si le client est connecté, `myReview` contient son avis actuel.
 - `POST /api/reviews` : réservé aux clients connectés et vérifiés. Republier **remplace** l'ancien avis (upsert sur `user_id`) ; un avis masqué par l'admin reste masqué après modification.
-- Admin : onglet **Avis** du tableau de bord, `GET /api/admin/reviews` et `POST /api/admin/reviews` avec `{ id, visible }` pour masquer/réafficher.
+- Admin : onglet **Avis** du tableau de bord, `GET /api/admin?resource=reviews` et `POST /api/admin?resource=reviews` avec `{ id, visible }` pour masquer/réafficher.
 
 ### Commandes sur le site
 
@@ -185,14 +194,14 @@ En local sans variables d'environnement, la page s'affiche et la commande WhatsA
 - `POST /api/orders` : client connecté et vérifié ; les prix sont **recalculés côté serveur** à partir du catalogue officiel dans `api/_lib.js` (`CATALOG` : yaourt 100/200/300 F, chips 200/500 F), les prix envoyés par le navigateur sont ignorés.
 - `GET /api/orders` : historique « Mes commandes » du client.
 - À chaque nouvelle commande, un e-mail de notification est envoyé via Brevo au premier e-mail de `ADMIN_EMAILS` ; si l'envoi échoue, la commande reste enregistrée.
-- Statuts : `en_attente` (En attente) → `confirmee` (Confirmée) → `livree` (Livrée), ou `annulee` (Annulée). Gestion dans l'onglet **Commandes** du tableau de bord (`GET/POST /api/admin/orders`).
+- Statuts : `en_attente` (En attente) → `confirmee` (Confirmée) → `livree` (Livrée), ou `annulee` (Annulée). Gestion dans l'onglet **Commandes** du tableau de bord (`GET/POST /api/admin?resource=orders`).
 - La commande WhatsApp sans compte reste disponible en alternative.
 
 ### Nouveautés
 
 - Table `news` : titre, texte, visibilité, dates.
 - `GET /api/news` : nouveautés visibles affichées dans la section « Nouveautés » du site.
-- Admin : onglet **Nouveautés** (publier, modifier, masquer/réafficher, supprimer) via `GET/POST /api/admin/news` (`{ action: "delete", id }` pour supprimer).
+- Admin : onglet **Nouveautés** (publier, modifier, masquer/réafficher, supprimer) via `GET/POST /api/admin?resource=news` (`{ action: "delete", id }` pour supprimer).
 
 ### Points bonus et lots
 
@@ -202,7 +211,7 @@ En local sans variables d'environnement, la page s'affiche et la commande WhatsA
   - 50 points = petit pot de yaourt coco offert
   - 100 points = grand pot de yaourt coco offert
   - 200 points = grand format de chips de banane au lait offert
-- Admin : dans l'onglet **Clients**, solde de points de chaque client, ajustement manuel (+/- points) et bouton **Lot remis** qui déduit les points du palier choisi (`POST /api/admin/points` avec `{ userId, delta }` ou `{ userId, redeemPoints }`). Un solde ne peut jamais devenir négatif.
+- Admin : dans l'onglet **Clients**, solde de points de chaque client, ajustement manuel (+/- points) et bouton **Lot remis** qui déduit les points du palier choisi (`POST /api/admin?resource=points` avec `{ userId, delta }` ou `{ userId, redeemPoints }`). Un solde ne peut jamais devenir négatif.
 
 ### Affiche QR boutique
 
