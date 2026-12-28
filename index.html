@@ -248,6 +248,107 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
 .product-group.enter{animation:enter .4s ease}
 @keyframes enter{from{opacity:0;transform:translateY(16px)}}
 
+
+
+/* Nouveautés, commandes, points */
+#nouveautes{background:#fff}
+#compte-client{background:var(--cream)}
+#nouveautes .sec-head h2,#compte-client .sec-head h2{color:var(--deep)}
+#nouveautes .sec-head h2::after,#compte-client .sec-head h2::after{content:"";display:block;width:64px;height:4px;margin-top:16px;background:var(--yellow);border-radius:99px}
+#nouveautes .sec-head p,#compte-client .sec-head p{color:var(--muted)}
+.news-grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.news-card{background:var(--cream);border:1px solid var(--line);border-radius:20px;padding:24px 26px}
+.news-card time{font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--turq-deep)}
+.news-card h3{font-size:23px;font-weight:600;color:var(--deep);margin:8px 0}
+.news-card p{margin:0;font-weight:500;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.client-grid{display:grid;gap:24px}
+@media(min-width:920px){.client-grid{grid-template-columns:1fr 1fr}}
+.client-box{background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow-sm);padding:clamp(24px,4vw,36px)}
+.client-box h3{font-size:26px;font-weight:600;color:var(--deep);margin-bottom:10px}
+.points-balance{font-family:"Fraunces",serif;font-size:58px;font-weight:700;line-height:1;color:var(--blue)}
+.points-balance small{font-size:20px;color:var(--muted)}
+.tier-list{list-style:none;margin:18px 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.tier-list li{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-weight:600}
+.tier-list li.reached{border-color:var(--wa);background:#e9f7ee}
+.tier-list b{color:var(--amber)}
+.history-list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-weight:500;color:var(--muted);font-size:14.5px}
+.history-list li{display:flex;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding-top:8px}
+.history-list .plus{color:var(--leaf);font-weight:700}
+.history-list .minus{color:#b3261e;font-weight:700}
+.order-list{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.order-card{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.order-card-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.order-status{font-weight:700;font-size:12.5px;border-radius:999px;padding:4px 12px;background:#fdf0d3;color:#8a5d00}
+.order-status.confirmee{background:#e3edf7;color:var(--blue)}
+.order-status.livree{background:#e2f6e9;color:#0f5c2e}
+.order-status.annulee{background:#f3e2e2;color:#8a1f1f}
+.order-card ul{margin:10px 0;padding-left:18px;font-weight:500;color:var(--muted)}
+.order-total{font-family:"Fraunces",serif;font-size:22px;font-weight:700;color:var(--blue)}
+.order-points{font-weight:600;color:var(--leaf);font-size:14.5px}
+.site-order-btn{width:100%;margin-top:12px}
+.order-message{display:none;font-weight:600;border-radius:14px;padding:12px 16px;font-size:15px;margin-top:14px}
+.order-message.show{display:block}
+.order-message.error{background:#fde8e8;color:#8a1f1f}
+.order-message.success{background:#e2f6e9;color:#0f5c2e}
+.admin-tabs{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.admin-order,.admin-news-item{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:14px 17px}
+.admin-order ul{margin:8px 0;padding-left:18px;font-weight:500;color:var(--muted)}
+.admin-row-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.admin-select{font:inherit;font-weight:600;min-height:42px;border:1px solid #cfd8de;border-radius:999px;padding:8px 14px;background:#fff}
+.admin-small-btn{font:inherit;font-weight:600;font-size:14px;min-height:40px;padding:8px 15px;border-radius:999px;border:1px solid #cfd8de;background:#fff;color:var(--ink);cursor:pointer}
+.admin-small-btn:hover{border-color:var(--blue);color:var(--blue)}
+.admin-small-btn.danger:hover{border-color:#b3261e;color:#b3261e}
+.admin-points-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.admin-points-controls input{width:92px;font:inherit;font-weight:600;min-height:40px;border:1px solid #cfd8de;border-radius:999px;padding:8px 13px}
+.admin-form{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:16px}
+.admin-form h3{font-size:20px;color:var(--deep);margin-bottom:12px}
+.check-line{display:flex;gap:10px;align-items:center;font-weight:600;margin-bottom:14px}
+.check-line input{width:20px;height:20px}
+
+/* Avis clients */
+#avis{background:var(--cream)}
+#avis .sec-head h2{color:var(--deep)}
+#avis .sec-head h2::after{content:"";display:block;width:64px;height:4px;margin-top:16px;background:var(--yellow);border-radius:99px}
+#avis .sec-head p{color:var(--muted)}
+.reviews-summary{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-sm);padding:22px 26px;margin-bottom:26px}
+.reviews-average{font-family:"Fraunces",serif;font-size:52px;font-weight:700;line-height:1;color:var(--blue)}
+.reviews-stars{color:var(--amber);font-size:26px;letter-spacing:3px;line-height:1.2}
+.reviews-stars .off{color:#ddd3bf}
+.reviews-count{font-weight:600;color:var(--muted)}
+.reviews-grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:30px}
+.review-card{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-sm);padding:22px 24px}
+.review-card .stars{color:var(--amber);font-size:19px;letter-spacing:2px}
+.review-card .stars .off{color:#ddd3bf}
+.review-card p{margin:10px 0 14px;font-weight:500;color:var(--ink);overflow-wrap:anywhere}
+.review-meta{font-weight:600;color:var(--deep);font-size:14.5px}
+.review-meta span{display:block;font-weight:500;color:var(--muted);font-size:13.5px}
+.reviews-empty{font-weight:500;color:var(--muted);background:#fff;border:1px dashed #d8cfbc;border-radius:20px;padding:26px;text-align:center;margin-bottom:30px}
+.review-box{background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow-sm);padding:clamp(24px,4vw,38px)}
+.review-box h3{font-size:26px;font-weight:600;color:var(--deep);margin-bottom:8px}
+.review-box>p{font-weight:500;color:var(--muted);margin:0 0 18px}
+.star-picker{display:flex;gap:6px;margin:6px 0 18px}
+.star-picker button{width:50px;height:50px;border-radius:50%;border:1px solid #e3d9c6;background:var(--cream);color:#cfc3aa;font-size:27px;line-height:1;cursor:pointer;transition:all .15s}
+.star-picker button:hover{transform:scale(1.08)}
+.star-picker button.on{color:var(--amber);border-color:var(--yellow);background:#fdf6df}
+.review-message{display:none;font-weight:600;border-radius:14px;padding:12px 16px;font-size:15px;margin-bottom:16px}
+.review-message.show{display:block}
+.review-message.error{background:#fde8e8;color:#8a1f1f}
+.review-message.success{background:#e2f6e9;color:#0f5c2e}
+.review-actions{display:flex;gap:11px;flex-wrap:wrap}
+.admin-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:5px;margin:20px 0 4px}
+.admin-tab{font:inherit;font-weight:600;min-height:44px;border-radius:999px;border:0;background:transparent;cursor:pointer;transition:all .18s;color:var(--muted)}
+.admin-tab[aria-selected="true"]{background:var(--deep);color:#fff}
+.admin-review{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap;background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:14px 17px}
+.admin-review.hidden-review{opacity:.62}
+.admin-review-main{min-width:0;flex:1 1 260px}
+.admin-review-stars{color:var(--amber);letter-spacing:2px}
+.admin-review-stars .off{color:#ddd3bf}
+.admin-review-comment{font-weight:500;margin:5px 0;overflow-wrap:anywhere}
+.admin-review-toggle{font:inherit;font-weight:600;font-size:14px;min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid #cfd8de;background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+.admin-review-toggle:hover{border-color:var(--blue);color:var(--blue)}
+.admin-badge.hidden-badge{background:#f3e2e2;color:#8a1f1f}
+.admin-badge.visible-badge{background:#e2f6e9;color:#0f5c2e}
+
 /* Modales compte + admin */
 .auth-overlay,.admin-overlay{position:fixed;inset:0;z-index:100;background:rgba(4,34,56,.66);backdrop-filter:blur(5px);display:grid;place-items:center;padding:18px;overflow-y:auto}
 .auth-overlay[hidden],.admin-overlay[hidden]{display:none}
@@ -325,6 +426,8 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
     <nav class="main" aria-label="Navigation principale">
       <a href="#produits">Produits</a>
       <a href="#commander">Commander</a>
+      <a href="#nouveautes">Nouveautés</a>
+      <a href="#avis">Avis</a>
       <a href="#contact">Contact</a>
       <a class="call" href="tel:+2290161220749">Appeler</a>
       <span class="account-nav" id="account-nav" aria-live="polite">
@@ -439,6 +542,9 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
           <label class="field">Quartier / lieu de livraison à Parakou
             <input id="f-place" type="text" autocomplete="street-address" placeholder="Ex. : Banikanni, près du marché" />
           </label>
+          <label class="field">Téléphone de contact
+            <input id="f-phone" type="tel" autocomplete="tel" placeholder="Ex. : 01 61 22 07 49" />
+          </label>
           <label class="field">Précision (facultatif)
             <textarea id="f-note" placeholder="Ex. : livraison cet après-midi, bien frais s'il vous plaît"></textarea>
           </label>
@@ -446,6 +552,9 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.1z"/></svg>
             Envoyer ma commande sur WhatsApp
           </a>
+          <button type="button" class="btn btn-blue site-order-btn" id="site-order-btn">Valider ma commande sur le site</button>
+          <p class="hint">Commande sur le site réservée aux clients connectés : à la livraison, vous gagnez 1 point bonus par tranche de 100 F. La commande WhatsApp reste possible sans compte.</p>
+          <p class="order-message" id="order-message" role="status" aria-live="polite"></p>
           <p class="hint" id="order-hint">Ajoutez au moins un produit pour pouvoir commander.</p>
         </div>
       </div>
@@ -466,6 +575,95 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
           <h3>On vous livre à Parakou</h3>
           <p>Nous confirmons ensemble sur WhatsApp le lieu, l'heure et les détails de la livraison.</p>
         </div>
+      </div>
+    </div>
+  </section>
+
+
+
+  <section id="compte-client">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Mes commandes &amp; mes points</h2>
+        <p>Commandez sur le site, suivez vos commandes et gagnez des points bonus : 1 point par tranche de 100 F de commande livrée, à échanger contre des lots.</p>
+        <div class="rule" aria-hidden="true"></div>
+      </div>
+      <div id="client-invite" class="review-box">
+        <h3>Créez votre compte pour gagner des points</h3>
+        <p>Avec un compte, vous commandez directement sur le site, vous suivez vos commandes, vous êtes au courant des nouveautés et vous cumulez des points bonus à chaque commande livrée.</p>
+        <div class="review-actions">
+          <button type="button" class="btn btn-blue" data-auth-open="register">Créer un compte</button>
+          <button type="button" class="btn" data-auth-open="login">Connexion</button>
+        </div>
+      </div>
+      <div class="client-grid" id="client-space" hidden>
+        <div class="client-box">
+          <h3>Mes points bonus</h3>
+          <div class="points-balance"><span id="points-balance">0</span> <small>points</small></div>
+          <p class="reviews-count">1 point par tranche de 100 F de commande livrée. Exemple : une commande de 1 100 F livrée = 11 points.</p>
+          <ul class="tier-list" id="tier-list"></ul>
+          <h3>Historique des points</h3>
+          <ul class="history-list" id="points-history"></ul>
+        </div>
+        <div class="client-box">
+          <h3>Mes commandes</h3>
+          <div class="order-list" id="my-orders" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="nouveautes">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Nouveautés</h2>
+        <p>Les dernières nouvelles de Yaourt Coco Nounangnon : nouveaux produits, offres et informations de la boutique.</p>
+        <div class="rule" aria-hidden="true"></div>
+      </div>
+      <div class="news-grid" id="news-list" aria-live="polite"></div>
+      <p class="reviews-empty" id="news-empty" hidden>Aucune nouveauté pour le moment. Revenez bientôt !</p>
+    </div>
+  </section>
+
+  <section id="avis">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Avis de nos clients</h2>
+        <p>Vous avez goûté nos yaourts coco ou nos chips de banane au lait ? Dites-nous ce que vous en pensez, votre avis compte pour nous.</p>
+        <div class="rule" aria-hidden="true"></div>
+      </div>
+      <div class="reviews-summary" id="reviews-summary" aria-live="polite">
+        <div class="reviews-average" id="reviews-average">–</div>
+        <div>
+          <div class="reviews-stars" id="reviews-average-stars" aria-hidden="true">★★★★★</div>
+          <div class="reviews-count" id="reviews-count">Chargement des avis…</div>
+        </div>
+      </div>
+      <div class="reviews-grid" id="reviews-list" aria-live="polite"></div>
+      <p class="reviews-empty" id="reviews-empty" hidden>Aucun avis pour le moment. Soyez la première personne à donner votre avis !</p>
+      <div class="review-box" id="review-box">
+        <h3>Donner mon avis</h3>
+        <p id="review-box-text">Connectez-vous ou créez un compte pour laisser votre avis.</p>
+        <p class="review-message" id="review-message" role="status" aria-live="polite"></p>
+        <div id="review-invite">
+          <div class="review-actions">
+            <button type="button" class="btn btn-blue" data-auth-open="register">Créer un compte</button>
+            <button type="button" class="btn" data-auth-open="login">Connexion</button>
+          </div>
+        </div>
+        <form id="review-form" novalidate hidden>
+          <div class="star-picker" id="star-picker" role="radiogroup" aria-label="Votre note sur 5 étoiles">
+            <button type="button" data-rating="1" role="radio" aria-checked="false" aria-label="1 étoile">★</button>
+            <button type="button" data-rating="2" role="radio" aria-checked="false" aria-label="2 étoiles">★</button>
+            <button type="button" data-rating="3" role="radio" aria-checked="false" aria-label="3 étoiles">★</button>
+            <button type="button" data-rating="4" role="radio" aria-checked="false" aria-label="4 étoiles">★</button>
+            <button type="button" data-rating="5" role="radio" aria-checked="false" aria-label="5 étoiles">★</button>
+          </div>
+          <label class="field">Votre commentaire (facultatif)
+            <textarea id="review-comment" maxlength="500" placeholder="Ex. : Yaourt très frais, goût de coco naturel, je recommande !"></textarea>
+          </label>
+          <button type="submit" class="btn btn-yellow" id="review-submit">Publier mon avis</button>
+        </form>
       </div>
     </div>
   </section>
@@ -729,6 +927,14 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
   window.cartTotal = function(){
     return PRODUCTS.reduce(function(s, p){ return s + qty[p.id] * p.price; }, 0);
   };
+  window.cartItems = function(){
+    return PRODUCTS.filter(function(p){ return qty[p.id] > 0; })
+      .map(function(p){ return { id:p.id, qty:qty[p.id] }; });
+  };
+  window.clearCart = function(){
+    PRODUCTS.forEach(function(p){ qty[p.id] = 0; });
+    render();
+  };
 
   document.addEventListener("click", function(e){
     var inc = e.target.closest("[data-inc]");
@@ -947,17 +1153,49 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
   <div class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-title">
     <button type="button" class="auth-close" id="admin-close" aria-label="Fermer">×</button>
     <h2 id="admin-title">Tableau de bord administrateur</h2>
-    <p class="admin-sub">Suivez vos comptes clients Yaourt Coco Nounangnon.</p>
+    <p class="admin-sub">Suivez vos comptes clients et les avis Yaourt Coco Nounangnon.</p>
     <p class="admin-message" id="admin-message" role="status" aria-live="polite"></p>
     <div class="admin-stats" aria-label="Statistiques clients">
       <div class="admin-stat"><b id="admin-total">–</b><span>Clients inscrits</span></div>
       <div class="admin-stat"><b id="admin-verified">–</b><span>Comptes vérifiés</span></div>
       <div class="admin-stat"><b id="admin-new">–</b><span>Nouveaux sur 7 jours</span></div>
     </div>
-    <label class="field admin-search">Rechercher un client
-      <input id="admin-search" type="search" autocomplete="off" placeholder="Nom, e-mail ou quartier…" />
-    </label>
-    <div class="admin-clients" id="admin-clients" aria-live="polite"></div>
+    <div class="admin-tabs" role="tablist" aria-label="Sections du tableau de bord">
+      <button type="button" class="admin-tab" id="admin-tab-clients" role="tab" aria-selected="true">Clients</button>
+      <button type="button" class="admin-tab" id="admin-tab-orders" role="tab" aria-selected="false">Commandes</button>
+      <button type="button" class="admin-tab" id="admin-tab-reviews" role="tab" aria-selected="false">Avis</button>
+      <button type="button" class="admin-tab" id="admin-tab-news" role="tab" aria-selected="false">Nouveautés</button>
+    </div>
+    <div id="admin-panel-clients">
+      <label class="field admin-search">Rechercher un client
+        <input id="admin-search" type="search" autocomplete="off" placeholder="Nom, e-mail ou quartier…" />
+      </label>
+      <div class="admin-clients" id="admin-clients" aria-live="polite"></div>
+    </div>
+    <div id="admin-panel-orders" hidden>
+      <div class="admin-clients" id="admin-orders" aria-live="polite"></div>
+    </div>
+    <div id="admin-panel-reviews" hidden>
+      <div class="admin-clients" id="admin-reviews" aria-live="polite"></div>
+    </div>
+    <div id="admin-panel-news" hidden>
+      <form class="admin-form" id="admin-news-form" novalidate>
+        <h3 id="admin-news-form-title">Publier une nouveauté</h3>
+        <input type="hidden" id="admin-news-id" />
+        <label class="field">Titre
+          <input id="admin-news-title" type="text" maxlength="140" placeholder="Ex. : Nouveau format disponible !" />
+        </label>
+        <label class="field">Texte
+          <textarea id="admin-news-body" maxlength="2000" placeholder="Ex. : Dès cette semaine, retrouvez…"></textarea>
+        </label>
+        <label class="check-line"><input id="admin-news-visible" type="checkbox" checked /> Visible sur le site</label>
+        <div class="admin-row-actions">
+          <button type="submit" class="admin-small-btn" id="admin-news-submit">Publier</button>
+          <button type="button" class="admin-small-btn" id="admin-news-cancel" hidden>Annuler la modification</button>
+        </div>
+      </form>
+      <div class="admin-clients" id="admin-news" aria-live="polite"></div>
+    </div>
   </div>
 </div>
 
@@ -981,6 +1219,11 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
   var adminClientsBox=document.getElementById("admin-clients");
   var adminSearch=document.getElementById("admin-search");
   var adminClients=[];
+  var adminReviews=[];
+  var adminOrders=[];
+  var adminNews=[];
+  var reviewsData={reviews:[],average:null,count:0,myReview:null};
+  var selectedRating=0;
   var currentUser=null;
   var pendingEmail="";
   var lastFocus=null;
@@ -1114,6 +1357,49 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
       statusBadge.className="admin-badge "+(client.verified?"verified":"pending");
       statusBadge.textContent=client.verified?"Vérifié":"En attente";
       badges.appendChild(statusBadge);
+      var pointsBadge=document.createElement("span");
+      pointsBadge.className="admin-badge admin";
+      pointsBadge.textContent=(client.points||0)+" point(s)";
+      badges.appendChild(pointsBadge);
+      var controls=document.createElement("div");
+      controls.className="admin-points-controls";
+      var deltaInput=document.createElement("input");
+      deltaInput.type="number";deltaInput.placeholder="+/- points";
+      deltaInput.setAttribute("aria-label","Ajustement de points pour "+(client.name||"ce client"));
+      var adjustBtn=document.createElement("button");
+      adjustBtn.type="button";adjustBtn.className="admin-small-btn";adjustBtn.textContent="Ajuster les points";
+      adjustBtn.addEventListener("click",async function(){
+        var delta=Number(deltaInput.value);
+        if(!delta){showAdminMessage("Indiquez un nombre de points à ajouter ou retirer (ex. 10 ou -10).");return;}
+        adjustBtn.disabled=true;
+        try{
+          var data=await api("/api/admin/points",{method:"POST",body:JSON.stringify({userId:client.id,delta:delta})});
+          showAdminMessage(data.message||"Points mis à jour.","success");
+          loadAdminDashboard();
+        }catch(error){showAdminMessage(error.message||"Impossible d'ajuster les points.");adjustBtn.disabled=false;}
+      });
+      var tierSelect=document.createElement("select");
+      tierSelect.className="admin-select";
+      tierSelect.setAttribute("aria-label","Palier de lot remis");
+      [[50,"Lot 50 pts : petit pot"],["100","Lot 100 pts : grand pot"],[200,"Lot 200 pts : chips grand format"]].forEach(function(tier){
+        var option=document.createElement("option");
+        option.value=tier[0];option.textContent=tier[1];
+        tierSelect.appendChild(option);
+      });
+      var redeemBtn=document.createElement("button");
+      redeemBtn.type="button";redeemBtn.className="admin-small-btn";redeemBtn.textContent="Lot remis";
+      redeemBtn.addEventListener("click",async function(){
+        if(!window.confirm("Marquer ce lot comme remis et déduire "+tierSelect.value+" points à "+(client.name||"ce client")+" ?"))return;
+        redeemBtn.disabled=true;
+        try{
+          var data=await api("/api/admin/points",{method:"POST",body:JSON.stringify({userId:client.id,redeemPoints:Number(tierSelect.value)})});
+          showAdminMessage(data.message||"Lot remis enregistré.","success");
+          loadAdminDashboard();
+        }catch(error){showAdminMessage(error.message||"Impossible d'enregistrer le lot.");redeemBtn.disabled=false;}
+      });
+      controls.appendChild(deltaInput);controls.appendChild(adjustBtn);
+      controls.appendChild(tierSelect);controls.appendChild(redeemBtn);
+      main.appendChild(controls);
       row.appendChild(main);
       row.appendChild(badges);
       adminClientsBox.appendChild(row);
@@ -1124,14 +1410,23 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
     try{
       var results=await Promise.all([
         api("/api/admin/stats",{method:"GET",headers:{}}),
-        api("/api/admin/clients",{method:"GET",headers:{}})
+        api("/api/admin/clients",{method:"GET",headers:{}}),
+        api("/api/admin/reviews",{method:"GET",headers:{}}),
+        api("/api/admin/orders",{method:"GET",headers:{}}),
+        api("/api/admin/news",{method:"GET",headers:{}})
       ]);
       var stats=results[0].stats||{};
       document.getElementById("admin-total").textContent=stats.totalClients==null?"–":stats.totalClients;
       document.getElementById("admin-verified").textContent=stats.verifiedClients==null?"–":stats.verifiedClients;
       document.getElementById("admin-new").textContent=stats.newClients7Days==null?"–":stats.newClients7Days;
       adminClients=Array.isArray(results[1].clients)?results[1].clients:[];
+      adminReviews=Array.isArray(results[2].reviews)?results[2].reviews:[];
+      adminOrders=Array.isArray(results[3].orders)?results[3].orders:[];
+      adminNews=Array.isArray(results[4].news)?results[4].news:[];
       renderAdminClients();
+      renderAdminReviews();
+      renderAdminOrders();
+      renderAdminNews();
       showAdminMessage("");
     }catch(error){
       showAdminMessage(error.message||"Impossible de charger le tableau de bord.");
@@ -1152,8 +1447,424 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
     if(!overlay.classList.contains("open"))document.body.style.overflow="";
     if(lastFocus&&lastFocus.focus)lastFocus.focus();
   }
+
+  function starsText(rating){
+    var full=Math.max(0,Math.min(5,Math.round(Number(rating)||0)));
+    return "★★★★★".slice(0,full)+"☆☆☆☆☆".slice(0,5-full);
+  }
+  function showReviewMessage(text,type){
+    var box=document.getElementById("review-message");
+    box.textContent=text||"";
+    box.className="review-message"+(text?" show "+(type||"error"):"");
+  }
+  function setSelectedRating(rating){
+    selectedRating=rating;
+    document.querySelectorAll("#star-picker button").forEach(function(btn){
+      var value=Number(btn.getAttribute("data-rating"));
+      btn.classList.toggle("on",value<=rating);
+      btn.setAttribute("aria-checked",value===rating?"true":"false");
+    });
+  }
+  function renderReviews(){
+    var list=document.getElementById("reviews-list");
+    var empty=document.getElementById("reviews-empty");
+    var averageBox=document.getElementById("reviews-average");
+    var averageStars=document.getElementById("reviews-average-stars");
+    var countBox=document.getElementById("reviews-count");
+    var reviews=reviewsData.reviews||[];
+    averageBox.textContent=reviewsData.average==null?"–":String(reviewsData.average).replace(".",",")+"/5";
+    averageStars.textContent=starsText(reviewsData.average||0);
+    countBox.textContent=reviewsData.count
+      ? reviewsData.count+(reviewsData.count>1?" avis de clients":" avis de client")
+      : "Pas encore d'avis";
+    list.innerHTML="";
+    empty.hidden=reviews.length>0;
+    reviews.forEach(function(review){
+      var card=document.createElement("article");
+      card.className="review-card";
+      var stars=document.createElement("div");
+      stars.className="stars";
+      stars.textContent=starsText(review.rating);
+      stars.setAttribute("aria-label","Note : "+review.rating+" sur 5");
+      card.appendChild(stars);
+      if(review.comment){
+        var comment=document.createElement("p");
+        comment.textContent="« "+review.comment+" »";
+        card.appendChild(comment);
+      }
+      var meta=document.createElement("div");
+      meta.className="review-meta";
+      meta.textContent=review.name||"Client";
+      var date=document.createElement("span");
+      date.textContent=formatAdminDate(review.updatedAt||review.createdAt);
+      meta.appendChild(date);
+      card.appendChild(meta);
+      list.appendChild(card);
+    });
+  }
+  function updateReviewAccess(){
+    var invite=document.getElementById("review-invite");
+    var form=document.getElementById("review-form");
+    var text=document.getElementById("review-box-text");
+    if(currentUser){
+      invite.hidden=true;
+      form.hidden=false;
+      var mine=reviewsData.myReview;
+      if(mine){
+        text.textContent="Vous avez déjà donné votre avis. Vous pouvez le modifier ci-dessous, il remplacera l'ancien.";
+        setSelectedRating(mine.rating||0);
+        document.getElementById("review-comment").value=mine.comment||"";
+        document.getElementById("review-submit").textContent="Mettre à jour mon avis";
+      }else{
+        text.textContent="Bonjour "+currentUser.name+", choisissez vos étoiles et écrivez un petit mot si vous voulez.";
+        document.getElementById("review-submit").textContent="Publier mon avis";
+      }
+    }else{
+      invite.hidden=false;
+      form.hidden=true;
+      text.textContent="Connectez-vous ou créez un compte pour laisser votre avis.";
+    }
+  }
+  async function loadReviews(){
+    try{
+      var data=await api("/api/reviews",{method:"GET",headers:{}});
+      reviewsData={
+        reviews:Array.isArray(data.reviews)?data.reviews:[],
+        average:data.average==null?null:data.average,
+        count:data.count||0,
+        myReview:data.myReview||null
+      };
+    }catch(e){
+      reviewsData={reviews:[],average:null,count:0,myReview:null};
+      document.getElementById("reviews-count").textContent="Avis momentanément indisponibles";
+    }
+    renderReviews();
+    updateReviewAccess();
+  }
+  function switchAdminTab(which){
+    ["clients","orders","reviews","news"].forEach(function(name){
+      document.getElementById("admin-tab-"+name).setAttribute("aria-selected",name===which?"true":"false");
+      document.getElementById("admin-panel-"+name).hidden=name!==which;
+    });
+  }
+  function renderAdminReviews(){
+    var box=document.getElementById("admin-reviews");
+    box.innerHTML="";
+    if(!adminReviews.length){
+      var empty=document.createElement("p");
+      empty.className="admin-empty";
+      empty.textContent="Aucun avis client pour le moment.";
+      box.appendChild(empty);
+      return;
+    }
+    adminReviews.forEach(function(review){
+      var row=document.createElement("article");
+      row.className="admin-review"+(review.isVisible?"":" hidden-review");
+      var main=document.createElement("div");
+      main.className="admin-review-main";
+      var stars=document.createElement("div");
+      stars.className="admin-review-stars";
+      stars.textContent=starsText(review.rating);
+      var name=document.createElement("div");
+      name.className="admin-client-name";
+      name.textContent=review.name||"Client";
+      var meta=document.createElement("div");
+      meta.className="admin-client-meta";
+      meta.textContent=(review.email||"")+" · "+formatAdminDate(review.updatedAt||review.createdAt);
+      main.appendChild(stars);
+      main.appendChild(name);
+      main.appendChild(meta);
+      if(review.comment){
+        var comment=document.createElement("p");
+        comment.className="admin-review-comment";
+        comment.textContent="« "+review.comment+" »";
+        main.appendChild(comment);
+      }
+      var side=document.createElement("div");
+      side.className="admin-badges";
+      var badge=document.createElement("span");
+      badge.className="admin-badge "+(review.isVisible?"visible-badge":"hidden-badge");
+      badge.textContent=review.isVisible?"Visible":"Masqué";
+      var toggle=document.createElement("button");
+      toggle.type="button";
+      toggle.className="admin-review-toggle";
+      toggle.textContent=review.isVisible?"Masquer":"Réafficher";
+      toggle.addEventListener("click",async function(){
+        toggle.disabled=true;
+        try{
+          var data=await api("/api/admin/reviews",{method:"POST",body:JSON.stringify({id:review.id,visible:!review.isVisible})});
+          review.isVisible=data.review?data.review.isVisible:!review.isVisible;
+          renderAdminReviews();
+          showAdminMessage(data.message||"Avis mis à jour.","success");
+          loadReviews();
+        }catch(error){
+          showAdminMessage(error.message||"Impossible de modifier cet avis.");
+          toggle.disabled=false;
+        }
+      });
+      side.appendChild(badge);
+      side.appendChild(toggle);
+      row.appendChild(main);
+      row.appendChild(side);
+      box.appendChild(row);
+    });
+  }
+
+
+  function formatMoney(n){return Number(n||0).toLocaleString("fr-FR").replace(/ | /g," ")+" F";}
+  function showOrderMessage(text,type){
+    var box=document.getElementById("order-message");
+    box.textContent=text||"";
+    box.className="order-message"+(text?" show "+(type||"error"):"");
+  }
+  function orderCard(order,admin){
+    var card=document.createElement("article");
+    card.className=admin?"admin-order":"order-card";
+    var head=document.createElement("div");
+    head.className="order-card-head";
+    var title=document.createElement("div");
+    title.className="admin-client-name";
+    title.textContent=admin
+      ? (order.customerName||order.name||"Client")+" — "+formatMoney(order.total)
+      : "Commande du "+formatAdminDate(order.createdAt);
+    var status=document.createElement("span");
+    status.className="order-status "+order.status;
+    status.textContent=order.statusLabel||order.status;
+    head.appendChild(title); head.appendChild(status);
+    card.appendChild(head);
+    var meta=document.createElement("div");
+    meta.className="admin-client-meta";
+    meta.textContent=admin
+      ? (order.customerEmail||"")+" · "+(order.phone||"")+" · "+(order.quartier||"")+" · "+formatAdminDate(order.createdAt)
+      : (order.quartier||"")+" · "+(order.phone||"");
+    card.appendChild(meta);
+    var ul=document.createElement("ul");
+    (order.items||[]).forEach(function(item){
+      var li=document.createElement("li");
+      li.textContent=item.qty+" × "+item.name+" — "+formatMoney(item.lineTotal);
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
+    var total=document.createElement("div");
+    total.className="order-total";
+    total.textContent="Total : "+formatMoney(order.total);
+    card.appendChild(total);
+    var pts=document.createElement("div");
+    pts.className="order-points";
+    pts.textContent=order.pointsCredited
+      ? "+"+order.pointsEarned+" point(s) bonus gagnés"
+      : "À la livraison : +"+Math.floor(order.total/100)+" point(s) bonus";
+    card.appendChild(pts);
+    if(order.note){
+      var note=document.createElement("div");
+      note.className="admin-client-meta";
+      note.textContent="Précision : "+order.note;
+      card.appendChild(note);
+    }
+    return card;
+  }
+  async function loadClientSpace(){
+    var invite=document.getElementById("client-invite");
+    var space=document.getElementById("client-space");
+    if(!currentUser){invite.hidden=false;space.hidden=true;return;}
+    invite.hidden=true;space.hidden=false;
+    try{
+      var results=await Promise.all([
+        api("/api/orders",{method:"GET",headers:{}}),
+        api("/api/points",{method:"GET",headers:{}})
+      ]);
+      var orders=Array.isArray(results[0].orders)?results[0].orders:[];
+      var box=document.getElementById("my-orders");
+      box.innerHTML="";
+      if(!orders.length){
+        var empty=document.createElement("p");
+        empty.className="admin-empty";
+        empty.textContent="Aucune commande sur le site pour le moment. Choisissez vos produits puis validez votre commande ci-dessus.";
+        box.appendChild(empty);
+      }else{
+        orders.forEach(function(order){box.appendChild(orderCard(order,false));});
+      }
+      var points=results[1]||{};
+      var balance=Number(points.balance||0);
+      document.getElementById("points-balance").textContent=balance;
+      var tiers=document.getElementById("tier-list");
+      tiers.innerHTML="";
+      (points.tiers||[]).forEach(function(tier){
+        var li=document.createElement("li");
+        if(balance>=tier.points)li.className="reached";
+        var label=document.createElement("span");
+        label.textContent=tier.label+(balance>=tier.points?" — lot disponible, demandez-le à la boutique !":"");
+        var pts=document.createElement("b");
+        pts.textContent=tier.points+" points";
+        li.appendChild(label);li.appendChild(pts);
+        tiers.appendChild(li);
+      });
+      var history=document.getElementById("points-history");
+      history.innerHTML="";
+      var entries=Array.isArray(points.history)?points.history:[];
+      if(!entries.length){
+        var li=document.createElement("li");
+        li.textContent="Aucun point pour le moment : votre première commande livrée vous en fera gagner.";
+        history.appendChild(li);
+      }else{
+        entries.forEach(function(entry){
+          var li=document.createElement("li");
+          var reason=document.createElement("span");
+          reason.textContent=(entry.reason||"Points")+" · "+formatAdminDate(entry.createdAt);
+          var delta=document.createElement("span");
+          delta.className=entry.delta>=0?"plus":"minus";
+          delta.textContent=(entry.delta>=0?"+":"")+entry.delta;
+          li.appendChild(reason);li.appendChild(delta);
+          history.appendChild(li);
+        });
+      }
+    }catch(e){}
+  }
+  async function loadNews(){
+    var list=document.getElementById("news-list");
+    var empty=document.getElementById("news-empty");
+    try{
+      var data=await api("/api/news",{method:"GET",headers:{}});
+      var news=Array.isArray(data.news)?data.news:[];
+      list.innerHTML="";
+      empty.hidden=news.length>0;
+      news.forEach(function(item){
+        var card=document.createElement("article");
+        card.className="news-card";
+        var time=document.createElement("time");
+        time.textContent=formatAdminDate(item.createdAt);
+        var title=document.createElement("h3");
+        title.textContent=item.title||"Nouveauté";
+        card.appendChild(time);card.appendChild(title);
+        if(item.body){
+          var body=document.createElement("p");
+          body.textContent=item.body;
+          card.appendChild(body);
+        }
+        list.appendChild(card);
+      });
+    }catch(e){empty.hidden=false;}
+  }
+  function renderAdminOrders(){
+    var box=document.getElementById("admin-orders");
+    box.innerHTML="";
+    if(!adminOrders.length){
+      var empty=document.createElement("p");
+      empty.className="admin-empty";
+      empty.textContent="Aucune commande sur le site pour le moment.";
+      box.appendChild(empty);return;
+    }
+    var labels={en_attente:"En attente",confirmee:"Confirmée",livree:"Livrée",annulee:"Annulée"};
+    adminOrders.forEach(function(order){
+      var card=orderCard(order,true);
+      var actions=document.createElement("div");
+      actions.className="admin-row-actions";
+      var select=document.createElement("select");
+      select.className="admin-select";
+      select.setAttribute("aria-label","Statut de la commande");
+      Object.keys(labels).forEach(function(value){
+        var option=document.createElement("option");
+        option.value=value;option.textContent=labels[value];
+        if(value===order.status)option.selected=true;
+        select.appendChild(option);
+      });
+      var btn=document.createElement("button");
+      btn.type="button";btn.className="admin-small-btn";btn.textContent="Mettre à jour";
+      btn.addEventListener("click",async function(){
+        btn.disabled=true;
+        try{
+          var data=await api("/api/admin/orders",{method:"POST",body:JSON.stringify({id:order.id,status:select.value})});
+          showAdminMessage(data.message||"Commande mise à jour.","success");
+          loadAdminDashboard();
+        }catch(error){
+          showAdminMessage(error.message||"Impossible de mettre à jour la commande.");
+          btn.disabled=false;
+        }
+      });
+      actions.appendChild(select);actions.appendChild(btn);
+      card.appendChild(actions);
+      box.appendChild(card);
+    });
+  }
+  function resetAdminNewsForm(){
+    document.getElementById("admin-news-id").value="";
+    document.getElementById("admin-news-title").value="";
+    document.getElementById("admin-news-body").value="";
+    document.getElementById("admin-news-visible").checked=true;
+    document.getElementById("admin-news-form-title").textContent="Publier une nouveauté";
+    document.getElementById("admin-news-submit").textContent="Publier";
+    document.getElementById("admin-news-cancel").hidden=true;
+  }
+  function renderAdminNews(){
+    var box=document.getElementById("admin-news");
+    box.innerHTML="";
+    if(!adminNews.length){
+      var empty=document.createElement("p");
+      empty.className="admin-empty";
+      empty.textContent="Aucune nouveauté publiée pour le moment.";
+      box.appendChild(empty);return;
+    }
+    adminNews.forEach(function(item){
+      var row=document.createElement("article");
+      row.className="admin-news-item"+(item.isVisible?"":" hidden-review");
+      var title=document.createElement("div");
+      title.className="admin-client-name";
+      title.textContent=item.title||"Nouveauté";
+      var meta=document.createElement("div");
+      meta.className="admin-client-meta";
+      meta.textContent=formatAdminDate(item.createdAt)+" · "+(item.isVisible?"Visible sur le site":"Masquée");
+      row.appendChild(title);row.appendChild(meta);
+      if(item.body){
+        var body=document.createElement("p");
+        body.className="admin-review-comment";
+        body.textContent=item.body;
+        row.appendChild(body);
+      }
+      var actions=document.createElement("div");
+      actions.className="admin-row-actions";
+      var edit=document.createElement("button");
+      edit.type="button";edit.className="admin-small-btn";edit.textContent="Modifier";
+      edit.addEventListener("click",function(){
+        document.getElementById("admin-news-id").value=item.id;
+        document.getElementById("admin-news-title").value=item.title||"";
+        document.getElementById("admin-news-body").value=item.body||"";
+        document.getElementById("admin-news-visible").checked=!!item.isVisible;
+        document.getElementById("admin-news-form-title").textContent="Modifier la nouveauté";
+        document.getElementById("admin-news-submit").textContent="Enregistrer";
+        document.getElementById("admin-news-cancel").hidden=false;
+        document.getElementById("admin-news-title").focus();
+      });
+      var toggle=document.createElement("button");
+      toggle.type="button";toggle.className="admin-small-btn";
+      toggle.textContent=item.isVisible?"Masquer":"Réafficher";
+      toggle.addEventListener("click",async function(){
+        toggle.disabled=true;
+        try{
+          var data=await api("/api/admin/news",{method:"POST",body:JSON.stringify({id:item.id,title:item.title,body:item.body,visible:!item.isVisible})});
+          showAdminMessage(data.message||"Nouveauté mise à jour.","success");
+          loadAdminDashboard();loadNews();
+        }catch(error){showAdminMessage(error.message||"Impossible de modifier la nouveauté.");toggle.disabled=false;}
+      });
+      var del=document.createElement("button");
+      del.type="button";del.className="admin-small-btn danger";del.textContent="Supprimer";
+      del.addEventListener("click",async function(){
+        if(!window.confirm("Supprimer définitivement cette nouveauté ?"))return;
+        del.disabled=true;
+        try{
+          var data=await api("/api/admin/news",{method:"POST",body:JSON.stringify({action:"delete",id:item.id})});
+          showAdminMessage(data.message||"Nouveauté supprimée.","success");
+          loadAdminDashboard();loadNews();
+        }catch(error){showAdminMessage(error.message||"Impossible de supprimer la nouveauté.");del.disabled=false;}
+      });
+      actions.appendChild(edit);actions.appendChild(toggle);actions.appendChild(del);
+      row.appendChild(actions);
+      box.appendChild(row);
+    });
+  }
+
   function renderAccount(user){
     currentUser=user;
+    updateReviewAccess();
     if(user){
       accountNav.innerHTML="";
       var box=document.createElement("span");
@@ -1199,6 +1910,8 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
       bindOpenButtons(accountNav);
       bindOpenButtons(bannerActions);
     }
+    loadReviews();
+    loadClientSpace();
   }
   async function logoutUser(){
     try{await api("/api/auth/logout",{method:"POST",body:"{}"});}catch(e){}
@@ -1215,7 +1928,89 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
     }
   }
 
+
+  document.querySelectorAll("#star-picker button").forEach(function(btn){
+    btn.addEventListener("click",function(){setSelectedRating(Number(btn.getAttribute("data-rating")));showReviewMessage("");});
+  });
+  document.getElementById("review-form").addEventListener("submit",async function(event){
+    event.preventDefault();
+    showReviewMessage("");
+    if(!selectedRating){showReviewMessage("Choisissez une note entre 1 et 5 étoiles.");return;}
+    var submit=document.getElementById("review-submit");
+    submit.disabled=true;
+    var label=submit.textContent;
+    submit.textContent="Publication…";
+    try{
+      var data=await api("/api/reviews",{method:"POST",body:JSON.stringify({
+        rating:selectedRating,
+        comment:document.getElementById("review-comment").value.trim()
+      })});
+      showReviewMessage(data.message||"Merci ! Votre avis est publié.","success");
+      await loadReviews();
+    }catch(error){
+      showReviewMessage(error.message||"Impossible de publier votre avis. Réessayez.");
+    }finally{
+      submit.disabled=false;
+      submit.textContent=document.getElementById("review-submit").textContent==="Publication…"?label:submit.textContent;
+    }
+  });
+  ["clients","orders","reviews","news"].forEach(function(name){
+    document.getElementById("admin-tab-"+name).addEventListener("click",function(){switchAdminTab(name);});
+  });
+  document.getElementById("site-order-btn").addEventListener("click",async function(){
+    showOrderMessage("");
+    if(!currentUser){
+      showOrderMessage("Connectez-vous ou créez un compte pour commander sur le site et gagner des points bonus. La commande WhatsApp reste possible sans compte.");
+      openAuth("register");
+      return;
+    }
+    var items=window.cartItems?window.cartItems():[];
+    if(!items.length){showOrderMessage("Votre panier est vide. Choisissez au moins un produit ci-dessus.");return;}
+    var btn=document.getElementById("site-order-btn");
+    btn.disabled=true;
+    var label=btn.textContent;
+    btn.textContent="Enregistrement de la commande…";
+    try{
+      var data=await api("/api/orders",{method:"POST",body:JSON.stringify({
+        items:items,
+        name:document.getElementById("f-name").value.trim(),
+        quartier:document.getElementById("f-place").value.trim(),
+        phone:document.getElementById("f-phone").value.trim(),
+        note:document.getElementById("f-note").value.trim()
+      })});
+      showOrderMessage(data.message||"Commande enregistrée !","success");
+      if(window.clearCart)window.clearCart();
+      loadClientSpace();
+      document.getElementById("compte-client").scrollIntoView({behavior:"smooth"});
+    }catch(error){
+      showOrderMessage(error.message||"Impossible d'enregistrer la commande. Vous pouvez commander sur WhatsApp.");
+    }finally{btn.disabled=false;btn.textContent=label;}
+  });
+  document.getElementById("admin-news-cancel").addEventListener("click",resetAdminNewsForm);
+  document.getElementById("admin-news-form").addEventListener("submit",async function(event){
+    event.preventDefault();
+    var submit=document.getElementById("admin-news-submit");
+    submit.disabled=true;
+    try{
+      var payload={
+        title:document.getElementById("admin-news-title").value.trim(),
+        body:document.getElementById("admin-news-body").value.trim(),
+        visible:document.getElementById("admin-news-visible").checked
+      };
+      var id=document.getElementById("admin-news-id").value;
+      if(id)payload.id=id;
+      var data=await api("/api/admin/news",{method:"POST",body:JSON.stringify(payload)});
+      showAdminMessage(data.message||"Nouveauté enregistrée.","success");
+      resetAdminNewsForm();
+      loadAdminDashboard();loadNews();
+    }catch(error){
+      showAdminMessage(error.message||"Impossible d'enregistrer la nouveauté.");
+    }finally{submit.disabled=false;}
+  });
+
   bindOpenButtons(document);
+  loadReviews();
+  loadNews();
   tabLogin.addEventListener("click",function(){showMessage("");switchTab("login");});
   tabRegister.addEventListener("click",function(){showMessage("");switchTab("register");});
   document.getElementById("auth-close").addEventListener("click",closeAuth);

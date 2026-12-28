@@ -169,3 +169,43 @@ En local sans variables d'environnement, la page s'affiche et la commande WhatsA
 - Pas de réinitialisation de mot de passe oublié pour le moment : à ajouter plus tard si des clients le demandent (même principe que le code de confirmation, via Brevo).
 - L'expéditeur Brevo est une adresse Gmail vérifiée : les e-mails peuvent parfois arriver en courriers indésirables. Un nom de domaine authentifié dans Brevo améliorerait la délivrabilité, mais ce n'est pas nécessaire pour démarrer.
 - Le plan gratuit Brevo limite le nombre d'e-mails quotidiens ; largement suffisant pour des confirmations de compte au démarrage.
+
+## Avis, commandes, nouveautés et points bonus
+
+### Avis clients
+
+- Table `reviews` (créée automatiquement) : un seul avis par client (`user_id` unique), note 1 à 5 étoiles obligatoire, commentaire facultatif de 500 caractères maximum.
+- `GET /api/reviews` : avis visibles récents, moyenne et nombre d'avis ; jamais d'e-mail exposé. Si le client est connecté, `myReview` contient son avis actuel.
+- `POST /api/reviews` : réservé aux clients connectés et vérifiés. Republier **remplace** l'ancien avis (upsert sur `user_id`) ; un avis masqué par l'admin reste masqué après modification.
+- Admin : onglet **Avis** du tableau de bord, `GET /api/admin/reviews` et `POST /api/admin/reviews` avec `{ id, visible }` pour masquer/réafficher.
+
+### Commandes sur le site
+
+- Table `orders` : produits en JSON, total, statut, nom, quartier, téléphone, précision, `points_credited`, `points_earned`.
+- `POST /api/orders` : client connecté et vérifié ; les prix sont **recalculés côté serveur** à partir du catalogue officiel dans `api/_lib.js` (`CATALOG` : yaourt 100/200/300 F, chips 200/500 F), les prix envoyés par le navigateur sont ignorés.
+- `GET /api/orders` : historique « Mes commandes » du client.
+- À chaque nouvelle commande, un e-mail de notification est envoyé via Brevo au premier e-mail de `ADMIN_EMAILS` ; si l'envoi échoue, la commande reste enregistrée.
+- Statuts : `en_attente` (En attente) → `confirmee` (Confirmée) → `livree` (Livrée), ou `annulee` (Annulée). Gestion dans l'onglet **Commandes** du tableau de bord (`GET/POST /api/admin/orders`).
+- La commande WhatsApp sans compte reste disponible en alternative.
+
+### Nouveautés
+
+- Table `news` : titre, texte, visibilité, dates.
+- `GET /api/news` : nouveautés visibles affichées dans la section « Nouveautés » du site.
+- Admin : onglet **Nouveautés** (publier, modifier, masquer/réafficher, supprimer) via `GET/POST /api/admin/news` (`{ action: "delete", id }` pour supprimer).
+
+### Points bonus et lots
+
+- Règle : **1 point par tranche de 100 F** de commande au statut **Livrée** (ex. 1 100 F = 11 points). Le crédit n'a lieu qu'une seule fois grâce au garde `points_credited`, même si le statut repasse par « livrée ».
+- Solde dans `users.points_balance`, historique dans `points_ledger` ; le client voit « Mes points bonus », les paliers et son historique (`GET /api/points`).
+- Paliers de lots **proposés** (modifiables dans `REWARD_TIERS` dans `api/_lib.js`, à ajuster selon les marges réelles) :
+  - 50 points = petit pot de yaourt coco offert
+  - 100 points = grand pot de yaourt coco offert
+  - 200 points = grand format de chips de banane au lait offert
+- Admin : dans l'onglet **Clients**, solde de points de chaque client, ajustement manuel (+/- points) et bouton **Lot remis** qui déduit les points du palier choisi (`POST /api/admin/points` avec `{ userId, delta }` ou `{ userId, redeemPoints }`). Un solde ne peut jamais devenir négatif.
+
+### Affiche QR boutique
+
+- `affiche-qr-boutique.png` : affiche A4 portrait haute résolution (2480 × 3508) à imprimer et afficher devant la boutique ; le QR code pointe vers https://yaourt-coco-nounangnon.vercel.app/
+- `affiche-qr-boutique.pdf` : même affiche en PDF A4 pour impression.
+- Ces deux fichiers sont des livrables d'impression ; il n'est pas nécessaire de les pousser sur GitHub (ils peuvent l'être sans risque, mais ils alourdissent le dépôt).
