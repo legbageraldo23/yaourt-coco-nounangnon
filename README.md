@@ -6,6 +6,7 @@ Version 2 du site de vente Yaourt Coco Nounangnon à Parakou, prête à déploye
 - Dépôt GitHub : `legbageraldo23/yaourt-coco-nounangnon`
 - Commande WhatsApp : 2290161220749, possible **sans compte**
 - Comptes clients : inscription, code de confirmation à 6 chiffres envoyé par e-mail via Brevo, connexion, déconnexion, préremplissage du nom et du quartier dans le formulaire de commande
+- Administrateur : rôle `is_admin` en base et/ou e-mail listé dans `ADMIN_EMAILS`, bouton **Admin** visible uniquement pour les administrateurs, tableau de bord avec statistiques et liste des clients
 
 ## Architecture
 
@@ -17,7 +18,9 @@ api/auth/verify.js         POST /api/auth/verify
 api/auth/resend.js         POST /api/auth/resend
 api/auth/login.js          POST /api/auth/login
 api/auth/logout.js         POST /api/auth/logout
-api/auth/me.js             GET  /api/auth/me
+api/auth/me.js             GET  /api/auth/me (renvoie aussi isAdmin)
+api/admin/clients.js       GET  /api/admin/clients (admin uniquement)
+api/admin/stats.js         GET  /api/admin/stats (admin uniquement)
 package.json               Une seule dépendance : @neondatabase/serverless
 tests/auth.test.mjs        Tests locaux sans secret réel
 .env.example               Noms des variables, sans vraie valeur
@@ -29,7 +32,8 @@ Sécurité mise en place :
 - codes de confirmation à 6 chiffres **hachés en HMAC**, valables **15 minutes**, **5 tentatives maximum**, renvoi limité à 1 par minute ;
 - cookie de session `ycn_session` **httpOnly**, `SameSite=Lax`, `Secure` en HTTPS, signé en HMAC avec `AUTH_SECRET`, durée 30 jours ;
 - blocage temporaire après 8 échecs de connexion ;
-- aucun secret dans le code ni dans GitHub.
+- aucun secret dans le code ni dans GitHub ;
+- endpoints `/api/admin/*` réservés aux administrateurs : `401` si non connecté, `403` si connecté mais non admin ; la liste des clients ne contient jamais de hash de mot de passe ni de code de confirmation.
 
 ## Choix de la base de données : Neon Postgres gratuit
 
@@ -49,7 +53,7 @@ Déjà présentes sur Vercel (ne pas les recréer) :
 | Variable | Valeur |
 | --- | --- |
 | `BREVO_API_KEY` | clé API Brevo `yaourt-coco-site`, type Sensitive |
-| `BREVO_SENDER_EMAIL` | `legbageraldo23@gmail.com` |
+| `BREVO_SENDER_EMAIL` | adresse expéditrice vérifiée dans Brevo |
 | `BREVO_SENDER_NAME` | `Yaourt Coco Nounangnon` |
 
 À ajouter :
@@ -58,6 +62,7 @@ Déjà présentes sur Vercel (ne pas les recréer) :
 | --- | --- |
 | `DATABASE_URL` | injectée automatiquement par l'intégration Neon (voir étape 1) |
 | `AUTH_SECRET` | secret aléatoire d'au moins 32 caractères à générer (voir étape 2), type Sensitive, environnements Production, Preview et Development |
+| `ADMIN_EMAILS` | e-mail(s) administrateur(s), séparés par des virgules, à régler sur Vercel (voir étape 2 bis) ; ne jamais mettre d'e-mail personnel dans le code public |
 
 ## Étapes restantes pour le déploiement
 
@@ -88,6 +93,18 @@ Puis dans Vercel : **Settings → Environment Variables → Add New** :
 
 Attention : changer `AUTH_SECRET` plus tard déconnectera tous les clients et invalidera les codes en attente. Ce n'est pas grave, mais il faudra le savoir.
 
+### 2 bis. Rendre un compte administrateur avec `ADMIN_EMAILS`
+
+Dans Vercel : **Settings → Environment Variables → Add New** :
+
+- Name : `ADMIN_EMAILS`
+- Value : l'e-mail du compte client à rendre administrateur (plusieurs e-mails possibles, séparés par des virgules)
+- Environnements : **Production, Preview, Development**
+
+Au prochain appel de connexion, de vérification du code ou de `/api/auth/me`, le compte correspondant reçoit `is_admin = TRUE` en base (colonne ajoutée automatiquement par migration idempotente) et voit le bouton **Admin** dans l'en-tête. Le tableau de bord affiche le total des clients, les comptes vérifiés, les inscriptions des 7 derniers jours et la liste des clients avec recherche et badges Admin / Vérifié / En attente.
+
+Retirer un e-mail de `ADMIN_EMAILS` ne retire pas automatiquement `is_admin` déjà persisté en base ; pour révoquer un administrateur, mettre aussi `is_admin = FALSE` dans Neon.
+
 ### 3. Envoyer le code sur GitHub
 
 Remplacer le contenu du dépôt `legbageraldo23/yaourt-coco-nounangnon` par les fichiers de ce dossier :
@@ -101,6 +118,8 @@ api/auth/resend.js
 api/auth/login.js
 api/auth/logout.js
 api/auth/me.js
+api/admin/clients.js
+api/admin/stats.js
 package.json
 package-lock.json   (généré par npm install, à inclure)
 README.md
@@ -111,7 +130,7 @@ tests/auth.test.mjs (facultatif en production, utile pour la maintenance)
 
 Ne pas envoyer : `node_modules/`, `.env*` (sauf `.env.example`), `.vercel/`.
 
-Message de commit suggéré : `Comptes clients avec confirmation e-mail Brevo`.
+Message de commit suggéré : `Tableau de bord administrateur` (ou `Comptes clients avec confirmation e-mail Brevo` pour la première mise en ligne).
 
 ### 4. Redéployer sur Vercel
 
@@ -123,11 +142,12 @@ Vercel détecte `package.json`, installe `@neondatabase/serverless`, sert `index
 
 1. Ouvrir https://yaourt-coco-nounangnon.vercel.app/ et vérifier que catalogue, panier, quiz et commande WhatsApp fonctionnent toujours sans compte.
 2. Cliquer **Créer un compte**, s'inscrire avec une vraie adresse e-mail de test, un mot de passe d'au moins 8 caractères et un quartier.
-3. Vérifier la réception de l'e-mail Brevo « Votre code de confirmation — Yaourt Coco Nounangnon » (expéditeur `legbageraldo23@gmail.com`), saisir le code à 6 chiffres.
+3. Vérifier la réception de l'e-mail Brevo « Votre code de confirmation — Yaourt Coco Nounangnon » (expéditeur vérifié dans Brevo), saisir le code à 6 chiffres.
 4. Vérifier l'état connecté dans l'en-tête (« Bonjour, … » + Déconnexion) et le préremplissage du nom et du quartier dans « Vos coordonnées ».
 5. Se déconnecter, se reconnecter avec le même e-mail et mot de passe.
 6. Tester un code faux, un code expiré (après 15 minutes) et le bouton « Renvoyer le code ».
-7. En cas d'erreur 500 sur `/api/auth/*`, vérifier d'abord que `DATABASE_URL` et `AUTH_SECRET` existent sur l'environnement Production, puis consulter les logs dans Vercel → projet → **Logs**.
+7. Se connecter avec le compte dont l'e-mail est dans `ADMIN_EMAILS` : le bouton **Admin** doit apparaître dans l'en-tête et ouvrir le tableau de bord (statistiques, liste des clients, recherche). Vérifier qu'un compte client ordinaire ne voit pas ce bouton et que `/api/admin/clients` lui répond `403` (et `401` sans connexion).
+8. En cas d'erreur 500 sur `/api/auth/*` ou `/api/admin/*`, vérifier d'abord que `DATABASE_URL`, `AUTH_SECRET` et `ADMIN_EMAILS` existent sur l'environnement Production, puis consulter les logs dans Vercel → projet → **Logs**.
 
 ## Tests locaux
 

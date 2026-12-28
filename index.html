@@ -459,6 +459,38 @@
   .auth-note{font-size:14.5px;color:var(--muted);font-weight:700;text-align:center;margin:16px 0 0}
   .code-input{text-align:center!important;font-size:30px!important;letter-spacing:10px;font-weight:900!important}
   @media(max-width:640px){.account-nav{width:100%}.account-btn{flex:1}.account-user{width:100%;justify-content:space-between}.auth-dialog{padding:24px 18px}}
+  /* Tableau de bord administrateur */
+  .account-btn.admin{background:var(--yellow);border-color:var(--yellow);color:var(--blue-deep)}
+  .account-btn.admin:hover{background:#ffe14d}
+  .admin-overlay{position:fixed;inset:0;z-index:110;background:rgba(0,31,82,.72);display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(3px)}
+  .admin-overlay.open{display:flex}
+  .admin-dialog{width:min(860px,100%);max-height:calc(100vh - 36px);overflow:auto;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:24px;box-shadow:0 24px 70px rgba(0,31,82,.38);padding:26px 24px;position:relative;animation:groupin .35s cubic-bezier(.22,.9,.3,1)}
+  .admin-dialog h2{font-size:29px;font-weight:800;padding-right:48px}
+  .admin-sub{color:var(--muted);font-weight:700;margin:7px 0 20px}
+  .admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 20px}
+  .admin-stat{background:var(--sky);border:2px solid var(--line);border-radius:18px;padding:16px;text-align:center}
+  .admin-stat b{display:block;font-family:"Baloo 2",sans-serif;font-size:34px;line-height:1;color:var(--blue)}
+  .admin-stat span{display:block;margin-top:7px;font-weight:900;color:var(--muted)}
+  .admin-search{margin:0 0 16px}
+  .admin-message{display:none;border-radius:14px;padding:12px 14px;font-weight:800;margin:0 0 16px;line-height:1.4}
+  .admin-message.show{display:block}
+  .admin-message.error{background:#ffe3e3;color:#8a1111;border:2px solid #ffb3b3}
+  .admin-message.success{background:#dcf7e7;color:#075c2c;border:2px solid #9fe3ba}
+  @media (prefers-color-scheme:dark){.admin-message.error{background:#4a1111;color:#ffd7d7;border-color:#7a2525}.admin-message.success{background:#0c3d22;color:#c9f5da;border-color:#1f7a45}}
+  .admin-clients{display:grid;gap:10px}
+  .admin-client{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:2px solid var(--line);border-radius:16px;padding:13px 15px;background:var(--bg)}
+  .admin-client-main{min-width:min(320px,100%)}
+  .admin-client-name{font-weight:900;font-size:17px}
+  .admin-client-meta{color:var(--muted);font-weight:700;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
+  .admin-badges{display:flex;gap:7px;flex-wrap:wrap}
+  .admin-badge{font-size:12.5px;font-weight:900;border-radius:999px;padding:5px 10px;border:2px solid var(--line);background:var(--card);color:var(--muted)}
+  .admin-badge.admin{background:var(--yellow);border-color:var(--yellow);color:var(--blue-deep)}
+  .admin-badge.verified{background:#dcf7e7;border-color:#9fe3ba;color:#075c2c}
+  .admin-badge.pending{background:#fff3b0;border-color:#f2d24b;color:#6b5200}
+  @media (prefers-color-scheme:dark){.admin-badge.verified{background:#0c3d22;border-color:#1f7a45;color:#c9f5da}.admin-badge.pending{background:#4a3f00;border-color:#8a7414;color:#ffe98a}}
+  .admin-empty{text-align:center;color:var(--muted);font-weight:800;padding:24px 12px;border:2px dashed var(--line);border-radius:16px}
+  @media(max-width:640px){.admin-dialog{padding:24px 18px}.admin-stats{grid-template-columns:1fr}.admin-stat{padding:13px}.admin-client{align-items:flex-start;flex-direction:column}}
+
 
 </style>
 </head>
@@ -1129,6 +1161,24 @@
   </div>
 </div>
 
+<div class="admin-overlay" id="admin-overlay" hidden>
+  <div class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+    <button type="button" class="auth-close" id="admin-close" aria-label="Fermer">×</button>
+    <h2 id="admin-title">Tableau de bord administrateur</h2>
+    <p class="admin-sub">Suivez vos comptes clients Yaourt Coco Nounangnon.</p>
+    <p class="admin-message" id="admin-message" role="status" aria-live="polite"></p>
+    <div class="admin-stats" aria-label="Statistiques clients">
+      <div class="admin-stat"><b id="admin-total">–</b><span>Clients inscrits</span></div>
+      <div class="admin-stat"><b id="admin-verified">–</b><span>Comptes vérifiés</span></div>
+      <div class="admin-stat"><b id="admin-new">–</b><span>Nouveaux sur 7 jours</span></div>
+    </div>
+    <label class="field admin-search">Rechercher un client
+      <input id="admin-search" type="search" autocomplete="off" placeholder="Nom, e-mail ou quartier…" />
+    </label>
+    <div class="admin-clients" id="admin-clients" aria-live="polite"></div>
+  </div>
+</div>
+
 <script>
 (function(){
   "use strict";
@@ -1144,6 +1194,11 @@
   var accountNav=document.getElementById("account-nav");
   var bannerText=document.getElementById("account-banner-text");
   var bannerActions=document.getElementById("account-banner-actions");
+  var adminOverlay=document.getElementById("admin-overlay");
+  var adminMessage=document.getElementById("admin-message");
+  var adminClientsBox=document.getElementById("admin-clients");
+  var adminSearch=document.getElementById("admin-search");
+  var adminClients=[];
   var currentUser=null;
   var pendingEmail="";
   var lastFocus=null;
@@ -1227,6 +1282,94 @@
       if(input)input.dispatchEvent(new Event("input",{bubbles:true}));
     });
   }
+
+  function showAdminMessage(text,type){
+    adminMessage.textContent=text||"";
+    adminMessage.className="admin-message"+(text?" show "+(type||"error"):"");
+  }
+  function formatAdminDate(value){
+    if(!value)return "Date inconnue";
+    var date=new Date(value);
+    if(isNaN(date.getTime()))return "Date inconnue";
+    return date.toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"});
+  }
+  function renderAdminClients(){
+    var search=(adminSearch.value||"").trim().toLowerCase();
+    var clients=adminClients.filter(function(client){
+      if(!search)return true;
+      return [client.name,client.email,client.quartier].join(" ").toLowerCase().indexOf(search)!==-1;
+    });
+    adminClientsBox.innerHTML="";
+    if(!clients.length){
+      var empty=document.createElement("p");
+      empty.className="admin-empty";
+      empty.textContent=search?"Aucun client ne correspond à cette recherche.":"Aucun compte client pour le moment.";
+      adminClientsBox.appendChild(empty);
+      return;
+    }
+    clients.forEach(function(client){
+      var row=document.createElement("article");
+      row.className="admin-client";
+      var main=document.createElement("div");
+      main.className="admin-client-main";
+      var name=document.createElement("div");
+      name.className="admin-client-name";
+      name.textContent=client.name||"Client";
+      var meta=document.createElement("div");
+      meta.className="admin-client-meta";
+      meta.textContent=(client.email||"")+(client.quartier?" · "+client.quartier:"")+" · Inscrit le "+formatAdminDate(client.createdAt);
+      main.appendChild(name);
+      main.appendChild(meta);
+      var badges=document.createElement("div");
+      badges.className="admin-badges";
+      if(client.isAdmin){
+        var adminBadge=document.createElement("span");
+        adminBadge.className="admin-badge admin";
+        adminBadge.textContent="Admin";
+        badges.appendChild(adminBadge);
+      }
+      var statusBadge=document.createElement("span");
+      statusBadge.className="admin-badge "+(client.verified?"verified":"pending");
+      statusBadge.textContent=client.verified?"Vérifié":"En attente";
+      badges.appendChild(statusBadge);
+      row.appendChild(main);
+      row.appendChild(badges);
+      adminClientsBox.appendChild(row);
+    });
+  }
+  async function loadAdminDashboard(){
+    showAdminMessage("Chargement du tableau de bord…","success");
+    try{
+      var results=await Promise.all([
+        api("/api/admin/stats",{method:"GET",headers:{}}),
+        api("/api/admin/clients",{method:"GET",headers:{}})
+      ]);
+      var stats=results[0].stats||{};
+      document.getElementById("admin-total").textContent=stats.totalClients==null?"–":stats.totalClients;
+      document.getElementById("admin-verified").textContent=stats.verifiedClients==null?"–":stats.verifiedClients;
+      document.getElementById("admin-new").textContent=stats.newClients7Days==null?"–":stats.newClients7Days;
+      adminClients=Array.isArray(results[1].clients)?results[1].clients:[];
+      renderAdminClients();
+      showAdminMessage("");
+    }catch(error){
+      showAdminMessage(error.message||"Impossible de charger le tableau de bord.");
+    }
+  }
+  function openAdmin(){
+    if(!currentUser||!currentUser.isAdmin)return;
+    lastFocus=document.activeElement;
+    adminOverlay.hidden=false;
+    adminOverlay.classList.add("open");
+    document.body.style.overflow="hidden";
+    loadAdminDashboard();
+    setTimeout(function(){adminSearch.focus();},50);
+  }
+  function closeAdmin(){
+    adminOverlay.classList.remove("open");
+    adminOverlay.hidden=true;
+    if(!overlay.classList.contains("open"))document.body.style.overflow="";
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
   function renderAccount(user){
     currentUser=user;
     if(user){
@@ -1241,10 +1384,26 @@
       logout.textContent="Déconnexion";
       logout.addEventListener("click",logoutUser);
       box.appendChild(label);
+      if(user.isAdmin){
+        var adminButton=document.createElement("button");
+        adminButton.type="button";
+        adminButton.className="account-btn admin logout";
+        adminButton.textContent="Admin";
+        adminButton.addEventListener("click",openAdmin);
+        box.appendChild(adminButton);
+      }
       box.appendChild(logout);
       accountNav.appendChild(box);
       bannerText.textContent="Vous êtes connecté en tant que "+user.name+". Votre nom"+(user.quartier?" et votre quartier sont déjà remplis":" est déjà rempli")+" pour la commande.";
       bannerActions.innerHTML="";
+      if(user.isAdmin){
+        var adminBannerButton=document.createElement("button");
+        adminBannerButton.type="button";
+        adminBannerButton.className="primary";
+        adminBannerButton.textContent="Admin";
+        adminBannerButton.addEventListener("click",openAdmin);
+        bannerActions.appendChild(adminBannerButton);
+      }
       var out=document.createElement("button");
       out.type="button";
       out.textContent="Déconnexion";
@@ -1262,6 +1421,7 @@
   async function logoutUser(){
     try{await api("/api/auth/logout",{method:"POST",body:"{}"});}catch(e){}
     renderAccount(null);
+    closeAdmin();
     closeAuth();
   }
   async function loadSession(){
@@ -1278,7 +1438,14 @@
   tabRegister.addEventListener("click",function(){showMessage("");switchTab("register");});
   document.getElementById("auth-close").addEventListener("click",closeAuth);
   overlay.addEventListener("click",function(event){if(event.target===overlay)closeAuth();});
-  document.addEventListener("keydown",function(event){if(event.key==="Escape"&&overlay.classList.contains("open"))closeAuth();});
+  document.getElementById("admin-close").addEventListener("click",closeAdmin);
+  adminOverlay.addEventListener("click",function(event){if(event.target===adminOverlay)closeAdmin();});
+  adminSearch.addEventListener("input",renderAdminClients);
+  document.addEventListener("keydown",function(event){
+    if(event.key!=="Escape")return;
+    if(adminOverlay.classList.contains("open"))closeAdmin();
+    else if(overlay.classList.contains("open"))closeAuth();
+  });
   document.getElementById("back-to-login").addEventListener("click",function(){
     document.getElementById("auth-subtitle").textContent="Retrouvez vos coordonnées à chaque commande. Sans compte, la commande WhatsApp fonctionne toujours.";
     showMessage("");
