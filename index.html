@@ -145,9 +145,9 @@ h1 .hl{color:var(--yellow);font-style:italic}
 .card .thumb{overflow:hidden;background:#e8f4f6}
 .card .thumb img{width:100%;height:205px;object-fit:cover;transition:transform .5s ease}
 .card:hover .thumb img{transform:scale(1.05)}
-#card-yaourt-petit .thumb img{object-position:20% 66%}
-#card-yaourt-moyen .thumb img{object-position:44% 60%}
-#card-yaourt-grand .thumb img{object-position:68% 56%}
+#card-yaourt-petit .thumb img{object-position:14% 62%}
+#card-yaourt-moyen .thumb img{object-position:40% 58%}
+#card-yaourt-grand .thumb img{object-position:72% 52%}
 #card-chips-petit .thumb img{object-position:44% 64%}
 #card-chips-grand .thumb img{object-position:56% 54%}
 .card .body{padding:20px 22px 24px;display:flex;flex-direction:column;gap:7px;flex:1}
@@ -505,7 +505,7 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
       <div class="product-group" data-group="yaourt">
         <h3 class="group-title">Yaourt Coco <span class="tag">Naturel et Délicieux !</span></h3>
         <p class="group-sub">Trois formats de pots, pour toutes les envies et tous les budgets.</p>
-        <div class="group-banner"><img src="assets/pots-yaourt.webp" alt="Trois pots de yaourt coco Nounangnon, petit, moyen et grand, entourés de noix de coco" width="1408" height="1760" loading="lazy" style="object-position:50% 62%" /><span class="banner-label">Trois formats, un seul plaisir coco</span></div>
+        <div class="group-banner"><img src="assets/pots-yaourt-logo.webp" alt="Trois pots de yaourt coco Nounangnon, petit, moyen et grand, entourés de noix de coco" width="1920" height="1280" loading="lazy" style="object-position:50% 55%" /><span class="banner-label">Trois formats, un seul plaisir coco</span></div>
         <div class="grid cols3" id="grid-yaourt"></div>
       </div>
 
@@ -746,9 +746,9 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
   "use strict";
   var WHATSAPP = "2290161220749";
   var PRODUCTS = [
-    { id:"yaourt-petit", group:"yaourt", name:"Yaourt Coco — Petit pot", desc:"Le petit plaisir naturel, parfait pour découvrir.", price:100, img:"assets/pots-yaourt.webp", alt:"Petit pot de Yaourt Coco Nounangnon à 100 F" },
-    { id:"yaourt-moyen", group:"yaourt", name:"Yaourt Coco — Pot moyen", desc:"Le format généreux pour les amateurs de coco.", price:200, img:"assets/pots-yaourt.webp", alt:"Pot moyen de Yaourt Coco Nounangnon à 200 F" },
-    { id:"yaourt-grand", group:"yaourt", name:"Yaourt Coco — Grand pot", desc:"Le grand format, à savourer sans compter.", price:300, img:"assets/pots-yaourt.webp", alt:"Grand pot de Yaourt Coco Nounangnon à 300 F" },
+    { id:"yaourt-petit", group:"yaourt", name:"Yaourt Coco — Petit pot", desc:"Le petit plaisir naturel, parfait pour découvrir.", price:100, img:"assets/pots-yaourt-logo.webp", alt:"Petit pot de Yaourt Coco Nounangnon à 100 F" },
+    { id:"yaourt-moyen", group:"yaourt", name:"Yaourt Coco — Pot moyen", desc:"Le format généreux pour les amateurs de coco.", price:200, img:"assets/pots-yaourt-logo.webp", alt:"Pot moyen de Yaourt Coco Nounangnon à 200 F" },
+    { id:"yaourt-grand", group:"yaourt", name:"Yaourt Coco — Grand pot", desc:"Le grand format, à savourer sans compter.", price:300, img:"assets/pots-yaourt-logo.webp", alt:"Grand pot de Yaourt Coco Nounangnon à 300 F" },
     { id:"chips-petit", group:"chips", name:"Chips de Banane au Lait — Petit format", desc:"Croquant, Nutritif et Savoureux !", price:200, img:"assets/hero-chips.webp", alt:"Chips de banane au lait Nounangnon" },
     { id:"chips-grand", group:"chips", name:"Chips de Banane au Lait — Grand format", desc:"Croquant, Nutritif et Savoureux, en grand format à partager.", price:500, img:"assets/hero-chips.webp", alt:"Grand format de chips de banane au lait Nounangnon" }
   ];
@@ -1024,9 +1024,9 @@ footer p{font-weight:500;color:rgba(255,255,255,.82)}
 
   /* Quiz « Quel format est fait pour toi ? » */
   var CATALOG = {
-    "yaourt-petit": { name: "Yaourt Coco — Petit pot", price: 100, img:"assets/pots-yaourt.webp", alt: "Petit pot de Yaourt Coco Nounangnon à 100 F", why: "Le petit plaisir naturel, parfait pour une pause fraîche sans se ruiner." },
-    "yaourt-moyen": { name: "Yaourt Coco — Pot moyen", price: 200, img:"assets/pots-yaourt.webp", alt: "Pot moyen de Yaourt Coco Nounangnon à 200 F", why: "Le format généreux : assez de coco pour vraiment savourer." },
-    "yaourt-grand": { name: "Yaourt Coco — Grand pot", price: 300, img:"assets/pots-yaourt.webp", alt: "Grand pot de Yaourt Coco Nounangnon à 300 F", why: "Le grand format, à savourer sans compter — ou à partager, si tu es généreux." },
+    "yaourt-petit": { name: "Yaourt Coco — Petit pot", price: 100, img:"assets/pots-yaourt-logo.webp", alt: "Petit pot de Yaourt Coco Nounangnon à 100 F", why: "Le petit plaisir naturel, parfait pour une pause fraîche sans se ruiner." },
+    "yaourt-moyen": { name: "Yaourt Coco — Pot moyen", price: 200, img:"assets/pots-yaourt-logo.webp", alt: "Pot moyen de Yaourt Coco Nounangnon à 200 F", why: "Le format généreux : assez de coco pour vraiment savourer." },
+    "yaourt-grand": { name: "Yaourt Coco — Grand pot", price: 300, img:"assets/pots-yaourt-logo.webp", alt: "Grand pot de Yaourt Coco Nounangnon à 300 F", why: "Le grand format, à savourer sans compter — ou à partager, si tu es généreux." },
     "chips-petit":  { name: "Chips de Banane au Lait — Petit format", price: 200, img:"assets/hero-chips.webp", alt: "Chips de banane au lait Nounangnon", why: "Croquant, Nutritif et Savoureux : le petit snack qui croque sous la dent." },
     "chips-grand":  { name: "Chips de Banane au Lait — Grand format", price: 500, img:"assets/hero-chips.webp", alt: "Grand format de chips de banane au lait Nounangnon", why: "Le grand format à partager entre amis ou en famille, croquant jusqu'au bout." }
   };
