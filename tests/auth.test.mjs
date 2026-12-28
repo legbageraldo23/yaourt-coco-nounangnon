@@ -256,3 +256,309 @@ test("admin : liste clients sans hash ni code, stats converties en nombres", asy
     delete process.env.ADMIN_EMAILS;
   }
 });
+
+const { createReviewsHandler } = await import("../api/reviews.js");
+const { createAdminReviewsHandler } = await import("../api/admin/reviews.js");
+
+test("avis : validation note et commentaire", () => {
+  assert.deepEqual(lib.validateReviewInput({ rating: 5, comment: "  Très   bon ! " }), {
+    rating: 5,
+    comment: "Très bon !",
+  });
+  assert.equal(lib.validateReviewInput({ rating: 4 }).comment, "");
+  assert.match(lib.validateReviewInput({ rating: 0 }).error, /1 et 5/);
+  assert.match(lib.validateReviewInput({ rating: 6 }).error, /1 et 5/);
+  assert.match(lib.validateReviewInput({ rating: 3.5 }).error, /1 et 5/);
+  assert.match(lib.validateReviewInput({}).error, /1 et 5/);
+  assert.match(
+    lib.validateReviewInput({ rating: 5, comment: "x".repeat(501) }).error,
+    /500 caractères/,
+  );
+  assert.equal(lib.REVIEW_COMMENT_MAX_LENGTH, 500);
+});
+
+test("avis : publicReview sans e-mail, visibilité optionnelle", () => {
+  const row = {
+    id: "r1",
+    name: "Awa",
+    email: "awa@exemple.com",
+    rating: "5",
+    comment: "Délicieux",
+    is_visible: false,
+    created_at: "2026-12-28T10:00:00.000Z",
+    updated_at: "2026-12-28T11:00:00.000Z",
+  };
+  const pub = lib.publicReview(row);
+  assert.equal(pub.rating, 5);
+  assert.equal("email" in pub, false);
+  assert.equal("isVisible" in pub, false);
+  assert.equal(lib.publicReview(row, { includeVisibility: true }).isVisible, false);
+});
+
+test("avis : GET public, moyenne et aucun e-mail exposé", async () => {
+  const handler = createReviewsHandler({
+    loadUser: async () => null,
+    runQuery: async () => [
+      { id: "r1", name: "Awa", email: "awa@exemple.com", rating: 5, comment: "Top", created_at: "2026-12-28T10:00:00.000Z", updated_at: "2026-12-28T10:00:00.000Z" },
+      { id: "r2", name: "Bio", email: "bio@exemple.com", rating: 4, comment: "", created_at: "2026-12-27T10:00:00.000Z", updated_at: "2026-12-27T10:00:00.000Z" },
+    ],
+  });
+  const res = mockResponse();
+  await handler({ method: "GET", headers: {} }, res);
+  assert.equal(res.statusCode, 200);
+  const data = res.json();
+  assert.equal(data.count, 2);
+  assert.equal(data.average, 4.5);
+  assert.equal(data.myReview, null);
+  assert.equal(JSON.stringify(data).includes("@exemple.com"), false);
+});
+
+test("avis : POST exige un compte vérifié et fait un upsert", async () => {
+  let res = mockResponse();
+  await createReviewsHandler({
+    requireVerifiedUser: async (req, response) => {
+      lib.sendJson(response, 401, { error: "Connectez-vous avec un compte confirmé pour donner votre avis." });
+      return null;
+    },
+    runQuery: async () => { throw new Error("ne doit pas être appelé"); },
+  })({ method: "POST", headers: {}, body: { rating: 5 } }, res);
+  assert.equal(res.statusCode, 401);
+
+  const calls = [];
+  const handler = createReviewsHandler({
+    requireVerifiedUser: async () => ({ id: "u1", name: "Awa", verified: true }),
+    runQuery: async (text, params) => {
+      calls.push({ text, params });
+      return [{ id: "r1", rating: params[2], comment: params[3], is_visible: true, created_at: "2026-12-28T10:00:00.000Z", updated_at: "2026-12-28T10:00:00.000Z" }];
+    },
+  });
+  res = mockResponse();
+  await handler({ method: "POST", headers: {}, body: { rating: 5, comment: "Excellent !" } }, res);
+  assert.equal(res.statusCode, 200);
+  assert.match(calls[0].text, /ON CONFLICT \(user_id\) DO UPDATE/);
+  assert.equal(res.json().review.name, "Awa");
+  assert.match(res.json().message, /publié/);
+
+  res = mockResponse();
+  await handler({ method: "POST", headers: {}, body: { rating: 9 } }, res);
+  assert.equal(res.statusCode, 400);
+});
+
+test("avis admin : liste avec e-mail et masquer/réafficher", async () => {
+  const admin = { id: "u-admin", email: "patron@exemple.com", verified: true, is_admin: true };
+  const handler = createAdminReviewsHandler({
+    requireAdmin: async () => admin,
+    runQuery: async (text, params) => {
+      if (/^SELECT/.test(text.trim())) {
+        return [{ id: "r1", name: "Awa", email: "awa@exemple.com", rating: 2, comment: "Moyen", is_visible: true, created_at: "2026-12-28T10:00:00.000Z", updated_at: "2026-12-28T10:00:00.000Z" }];
+      }
+      return [{ id: params[1], rating: 2, comment: "Moyen", is_visible: params[0], created_at: "2026-12-28T10:00:00.000Z", updated_at: "2026-12-28T12:00:00.000Z" }];
+    },
+  });
+  let res = mockResponse();
+  await handler({ method: "GET", headers: {} }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.json().reviews[0].email, "awa@exemple.com");
+  assert.equal(res.json().reviews[0].isVisible, true);
+
+  res = mockResponse();
+  await handler({ method: "POST", headers: {}, body: { id: "r1", visible: false } }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.json().review.isVisible, false);
+  assert.match(res.json().message, /masqué/);
+
+  res = mockResponse();
+  await handler({ method: "PATCH", headers: {}, body: { id: "r1", visible: true } }, res);
+  assert.equal(res.json().review.isVisible, true);
+
+  res = mockResponse();
+  await handler({ method: "POST", headers: {}, body: { id: "r1" } }, res);
+  assert.equal(res.statusCode, 400);
+});
+
+test("avis admin : refus sans session admin", async () => {
+  const res = mockResponse();
+  await createAdminReviewsHandler()({ method: "GET", headers: {} }, res);
+  assert.equal(res.statusCode, 401);
+});
+
+const { createOrdersHandler } = await import("../api/orders.js");
+const { createNewsHandler } = await import("../api/news.js");
+const { createPointsHandler } = await import("../api/points.js");
+const { createAdminOrdersHandler } = await import("../api/admin/orders.js");
+const { createAdminNewsHandler } = await import("../api/admin/news.js");
+const { createAdminPointsHandler } = await import("../api/admin/points.js");
+
+test("commandes : prix recalculés serveur et points par tranche de 100 F", () => {
+  const validated = lib.validateOrderInput({
+    items: [
+      { id: "yaourt-grand", qty: 2, price: 1 },
+      { id: "chips-grand", qty: 1, price: 1 },
+      { id: "yaourt-grand", qty: 1 },
+    ],
+    name: "Awa",
+    quartier: "Banikanni",
+    phone: "01 61 22 07 49",
+  });
+  assert.equal(validated.total, 1400);
+  assert.equal(validated.items[0].qty, 3);
+  assert.equal(lib.pointsForTotal(1100), 11);
+  assert.equal(lib.pointsForTotal(99), 0);
+  assert.equal(lib.pointsForTotal(100), 1);
+  assert.match(lib.validateOrderInput({ items: [], name: "Awa", quartier: "X", phone: "0161220749" }).error, /vide/);
+  assert.match(
+    lib.validateOrderInput({ items: [{ id: "inconnu", qty: 1 }], name: "Awa", quartier: "X", phone: "0161220749" }).error,
+    /invalide/,
+  );
+  assert.match(
+    lib.validateOrderInput({ items: [{ id: "yaourt-petit", qty: 1 }], name: "Awa", quartier: "Banikanni", phone: "123" }).error,
+    /téléphone/,
+  );
+});
+
+test("commandes : création connectée, notification sans blocage", async () => {
+  let notified = false;
+  const handler = createOrdersHandler({
+    requireVerifiedUser: async () => ({ id: "u1", name: "Awa", email: "awa@exemple.com", verified: true }),
+    sendOrderNotificationEmail: async () => { notified = true; throw new Error("Brevo en panne"); },
+    runQuery: async (text, params) => [{
+      id: "o1",
+      items: JSON.parse(params[2]),
+      total: params[3],
+      status: "en_attente",
+      name: params[4],
+      quartier: params[5],
+      phone: params[6],
+      note: params[7],
+      points_credited: false,
+      points_earned: 0,
+      created_at: "2026-12-28T17:00:00.000Z",
+      updated_at: "2026-12-28T17:00:00.000Z",
+    }],
+  });
+  const res = mockResponse();
+  await handler({
+    method: "POST",
+    headers: {},
+    body: {
+      items: [{ id: "yaourt-grand", qty: 2 }, { id: "chips-grand", qty: 1 }],
+      name: "Awa",
+      quartier: "Banikanni",
+      phone: "0161220749",
+    },
+  }, res);
+  assert.equal(res.statusCode, 201);
+  assert.equal(res.json().order.total, 1100);
+  assert.equal(res.json().pointsToEarn, 11);
+  assert.equal(notified, true);
+});
+
+test("commandes admin : points crédités une seule fois à la livraison", async () => {
+  const admin = { id: "u-admin", email: "patron@exemple.com", verified: true, is_admin: true };
+  let credited = false;
+  const calls = [];
+  const handler = createAdminOrdersHandler({
+    requireAdmin: async () => admin,
+    runQuery: async (text, params) => {
+      calls.push(text);
+      if (/SELECT id, user_id/.test(text)) {
+        return [{ id: "o1", user_id: "u1", total: 1100, status: "confirmee", points_credited: credited }];
+      }
+      if (/points_credited = TRUE/.test(text)) {
+        if (credited) return [];
+        credited = true;
+        return [{ id: "o1" }];
+      }
+      if (/UPDATE users SET points_balance/.test(text)) return [{ id: "u1" }];
+      if (/INSERT INTO points_ledger/.test(text)) return [{ id: "p1" }];
+      if (/UPDATE orders SET status/.test(text)) return [{ id: "o1" }];
+      return [{
+        id: "o1", items: [], total: 1100, status: "livree", name: "Awa", quartier: "Banikanni",
+        phone: "0161220749", note: "", points_credited: credited, points_earned: 11,
+        created_at: "2026-12-28T17:00:00.000Z", updated_at: "2026-12-28T18:00:00.000Z",
+        customer_name: "Awa", customer_email: "awa@exemple.com",
+      }];
+    },
+  });
+  let res = mockResponse();
+  await handler({ method: "POST", headers: {}, body: { id: "o1", status: "livree" } }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.json().pointsCreditedNow, 11);
+
+  res = mockResponse();
+  await handler({ method: "POST", headers: {}, body: { id: "o1", status: "livree" } }, res);
+  assert.equal(res.json().pointsCreditedNow, 0);
+  assert.equal(calls.filter((text) => /INSERT INTO points_ledger/.test(text)).length, 1);
+
+  res = mockResponse();
+  await handler({ method: "POST", headers: {}, body: { id: "o1", status: "nimporte" } }, res);
+  assert.equal(res.statusCode, 400);
+});
+
+test("nouveautés : public visible seulement, admin CRUD", async () => {
+  assert.match(lib.validateNewsInput({ title: "ab" }).error, /titre/);
+  assert.equal(lib.validateNewsInput({ title: "Nouveau !", body: "Texte" }).visible, true);
+
+  let res = mockResponse();
+  await createNewsHandler({
+    runQuery: async (text) => {
+      assert.match(text, /is_visible = TRUE/);
+      return [{ id: "n1", title: "Nouveau format", body: "Disponible", created_at: "2026-12-28T17:00:00.000Z", updated_at: "2026-12-28T17:00:00.000Z" }];
+    },
+  })({ method: "GET", headers: {} }, res);
+  assert.equal(res.json().news[0].title, "Nouveau format");
+
+  const admin = { id: "u-admin", email: "patron@exemple.com", verified: true, is_admin: true };
+  const handler = createAdminNewsHandler({
+    requireAdmin: async () => admin,
+    runQuery: async (text, params) => {
+      if (/DELETE/.test(text)) return [{ id: params[0] }];
+      return [{ id: "n1", title: params[0] || params[1], body: "Texte", is_visible: true, created_at: "2026-12-28T17:00:00.000Z", updated_at: "2026-12-28T17:00:00.000Z" }];
+    },
+  });
+  res = mockResponse();
+  await handler({ method: "POST", headers: {}, body: { title: "Offre du week-end", body: "Détails" } }, res);
+  assert.equal(res.statusCode, 201);
+  res = mockResponse();
+  await handler({ method: "POST", headers: {}, body: { action: "delete", id: "n1" } }, res);
+  assert.match(res.json().message, /supprimée/);
+});
+
+test("points : solde client, paliers, ajustement admin et lot remis", async () => {
+  assert.deepEqual(lib.REWARD_TIERS.map((tier) => tier.points), [50, 100, 200]);
+
+  let res = mockResponse();
+  await createPointsHandler({
+    requireVerifiedUser: async () => ({ id: "u1", verified: true }),
+    runQuery: async (text) => /points_balance FROM users/.test(text)
+      ? [{ points_balance: 63 }]
+      : [{ id: "p1", delta: 11, reason: "Commande livrée de 1100 F", order_id: "o1", created_at: "2026-12-28T18:00:00.000Z" }],
+  })({ method: "GET", headers: {} }, res);
+  assert.equal(res.json().balance, 63);
+  assert.equal(res.json().tiers.length, 3);
+  assert.equal(res.json().history[0].delta, 11);
+
+  const admin = { id: "u-admin", email: "patron@exemple.com", verified: true, is_admin: true };
+  let balance = 63;
+  const handler = createAdminPointsHandler({
+    requireAdmin: async () => admin,
+    runQuery: async (text, params) => {
+      if (/SELECT id, name, points_balance/.test(text)) return [{ id: "u1", name: "Awa", points_balance: balance }];
+      if (/UPDATE users/.test(text)) { balance += params[0]; return [{ id: "u1", name: "Awa", points_balance: balance }]; }
+      return [{ id: "p2" }];
+    },
+  });
+  res = mockResponse();
+  await handler({ method: "POST", headers: {}, body: { userId: "u1", redeemPoints: 50 } }, res);
+  assert.equal(res.json().balance, 13);
+  assert.match(res.json().message, /déduits/);
+
+  res = mockResponse();
+  await handler({ method: "POST", headers: {}, body: { userId: "u1", redeemPoints: 100 } }, res);
+  assert.equal(res.statusCode, 400);
+  assert.match(res.json().error, /insuffisant/);
+
+  res = mockResponse();
+  await handler({ method: "POST", headers: {}, body: { userId: "u1", delta: 20, reason: "Bonus boutique" } }, res);
+  assert.equal(res.json().balance, 33);
+});
